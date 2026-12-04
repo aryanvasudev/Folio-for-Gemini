@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="public/icon-128.png" alt="Folio for Gemini icon" width="64" height="64" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/folio-logo-for-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/folio-logo-for-light.svg" />
+    <img src="assets/folio-logo-for-dark.svg" alt="Folio for Gemini" width="330" height="96" />
+  </picture>
 </p>
-
-<h1 align="center">Folio for Gemini</h1>
 
 <p align="center">
   Custom typography, full-surface eye-comfort themes, layout scaling, and UI decluttering for <code>gemini.google.com</code>.

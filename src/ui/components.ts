@@ -64,6 +64,76 @@ export function createIconSprite(): SVGSVGElement {
   return svg;
 }
 
+export function createBrandIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'ui-brand-icon');
+  svg.setAttribute('viewBox', '0 0 128 128');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const grad = document.createElementNS(SVG_NS, 'linearGradient');
+  grad.setAttribute('id', 'folio-brand-grad');
+  grad.setAttribute('x1', '0.15');
+  grad.setAttribute('y1', '0');
+  grad.setAttribute('x2', '0.85');
+  grad.setAttribute('y2', '1');
+  const stop1 = document.createElementNS(SVG_NS, 'stop');
+  stop1.setAttribute('offset', '0');
+  stop1.setAttribute('stop-color', '#EBC878');
+  const stop2 = document.createElementNS(SVG_NS, 'stop');
+  stop2.setAttribute('offset', '1');
+  stop2.setAttribute('stop-color', '#C29840');
+  grad.append(stop1, stop2);
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+
+  const bg = document.createElementNS(SVG_NS, 'rect');
+  bg.setAttribute('x', '4');
+  bg.setAttribute('y', '4');
+  bg.setAttribute('width', '120');
+  bg.setAttribute('height', '120');
+  bg.setAttribute('rx', '30');
+  bg.setAttribute('fill', '#1F2123');
+
+  const border = document.createElementNS(SVG_NS, 'rect');
+  border.setAttribute('x', '4.75');
+  border.setAttribute('y', '4.75');
+  border.setAttribute('width', '118.5');
+  border.setAttribute('height', '118.5');
+  border.setAttribute('rx', '29.25');
+  border.setAttribute('fill', 'none');
+  border.setAttribute('stroke', '#36393D');
+  border.setAttribute('stroke-width', '1.5');
+
+  const markGroup = document.createElementNS(SVG_NS, 'g');
+  markGroup.setAttribute('transform', 'translate(0 5)');
+
+  const dome = document.createElementNS(SVG_NS, 'path');
+  dome.setAttribute('fill', 'url(#folio-brand-grad)');
+  dome.setAttribute('d', 'M22 58 A42 42 0 0 1 106 58 Z');
+  markGroup.appendChild(dome);
+
+  const bars: ReadonlyArray<[string, string, string, string]> = [
+    ['24.77', '65.00', '78.46', '1.0'],
+    ['32.70', '78.00', '62.61', '0.78'],
+    ['54.89', '91.00', '18.22', '0.56'],
+  ];
+  for (const [x, y, width, opacity] of bars) {
+    const bar = document.createElementNS(SVG_NS, 'rect');
+    bar.setAttribute('x', x);
+    bar.setAttribute('y', y);
+    bar.setAttribute('width', width);
+    bar.setAttribute('height', '8');
+    bar.setAttribute('rx', '4.0');
+    bar.setAttribute('fill', 'url(#folio-brand-grad)');
+    bar.setAttribute('opacity', opacity);
+    markGroup.appendChild(bar);
+  }
+
+  svg.append(bg, border, markGroup);
+  return svg;
+}
+
 export function createIcon(id: SpriteIconId): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'ui-icon');

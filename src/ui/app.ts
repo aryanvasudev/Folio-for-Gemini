@@ -9,6 +9,7 @@ import { syncUploadedFontFace, uploadedFontCssFamily } from '../styles/fonts';
 import { deriveFullSurfacePalette } from '../styles/theme';
 import { DEFAULT_SETTINGS, type FolioSettings, type UploadedFontRecord } from '../types/settings';
 import {
+  createBrandIcon,
   createButton,
   createGroup,
   createIconSprite,
@@ -315,8 +316,13 @@ export async function mountFolioUi(
       el(
         'div',
         { class: 'ui-wordmark' },
-        el('h1', { class: 'ui-wordmark-title' }, 'Folio'),
-        el('span', { class: 'ui-wordmark-sub' }, 'for Gemini'),
+        createBrandIcon(),
+        el(
+          'div',
+          { class: 'ui-wordmark-text' },
+          el('h1', { class: 'ui-wordmark-title' }, 'Folio'),
+          el('span', { class: 'ui-wordmark-sub' }, 'for Gemini'),
+        ),
       ),
       masterSwitch.root,
     ),

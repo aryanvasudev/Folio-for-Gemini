@@ -17,6 +17,7 @@ describe('shared Popup and Side Panel UI', () => {
     const unmount = await mountFolioUi(container, { mode: 'popup', onOpenSidePanel });
 
     expect(document.body.classList.contains('mode-popup')).toBe(true);
+    expect(container.querySelector('.ui-brand-icon')).toBeTruthy();
     expect(container.textContent).toContain('Folio');
     expect(container.textContent).toContain('On');
     expect(container.textContent).toContain('Font size');
