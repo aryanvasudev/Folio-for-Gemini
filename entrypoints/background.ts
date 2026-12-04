@@ -8,16 +8,6 @@ export default defineBackground(() => {
         ...current,
         enabled: !current.enabled,
       }));
-      return;
-    }
-
-    if (command === 'toggle-focus-mode') {
-      await updateSettings((current) => ({
-        ...current,
-        enabled: true,
-        activePresetId: null,
-        focusMode: !current.focusMode,
-      }));
     }
   });
 

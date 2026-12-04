@@ -208,7 +208,6 @@ export function applyRootThemeAndTypography(
     root.removeAttribute('data-folio-theme');
     root.removeAttribute('data-folio-custom-colors');
     root.removeAttribute('data-folio-has-filter');
-    root.removeAttribute('data-folio-focus');
     root.removeAttribute('data-folio-scroll-corner');
     root.removeAttribute('data-folio-compact-pills');
     root.removeAttribute('data-folio-hide-disclaimer');
@@ -259,13 +258,9 @@ export function applyRootThemeAndTypography(
     }
   };
 
-  setToggleAttr('data-folio-focus', settings.focusMode);
   setToggleAttr('data-folio-scroll-corner', settings.layout.moveScrollButtonToCorner);
   setToggleAttr('data-folio-compact-pills', settings.layout.compactAttachmentPills);
-  setToggleAttr(
-    'data-folio-hide-disclaimer',
-    settings.declutter.hideFooterDisclaimer || settings.focusMode,
-  );
+  setToggleAttr('data-folio-hide-disclaimer', settings.declutter.hideFooterDisclaimer);
   setToggleAttr('data-folio-hide-new-chat-cards', settings.declutter.hideNewChatCards);
   setToggleAttr('data-folio-hover-actions', settings.declutter.hoverOnlyMessageActions);
 

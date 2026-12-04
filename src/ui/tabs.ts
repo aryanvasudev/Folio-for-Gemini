@@ -18,15 +18,33 @@ import {
   type PresetRecord,
   type UploadedFontRecord,
 } from '../types/settings';
-import { createSection, createSliderRow, createToggleRow, el } from './components';
+import {
+  createButton,
+  createColorField,
+  createEmptyState,
+  createFileTrigger,
+  createGroup,
+  createSegmentedControl,
+  createSelect,
+  createSelectableRow,
+  createSliderRow,
+  createSwitchRow,
+  createTextInput,
+  createTextarea,
+  el,
+} from './components';
 
 export type TabId = 'presets' | 'type' | 'colors' | 'layout' | 'clean' | 'backup';
+
+export interface CommitOptions {
+  skipPanelRender?: boolean;
+}
 
 export interface UiTabContext {
   settings: FolioSettings;
   uploadedFonts: UploadedFontRecord[];
-  previewUpdate: (mutator: (draft: FolioSettings) => FolioSettings) => void;
-  commitUpdate: (mutator: (draft: FolioSettings) => FolioSettings) => void;
+  previewUpdate: (mutator: (draft: FolioSettings) => FolioSettings, onFrame?: () => void) => void;
+  commitUpdate: (mutator: (draft: FolioSettings) => FolioSettings, opts?: CommitOptions) => void;
   saveUploadedFont: (record: UploadedFontRecord) => Promise<void>;
   deleteUploadedFont: (id: string) => Promise<void>;
   setNotice: (kind: 'ok' | 'warn' | 'error', text: string) => void;
@@ -38,60 +56,41 @@ function renderPresetRow(
   ctx: UiTabContext,
   editingIdState: { id: string | null; set: (id: string | null) => void },
 ): HTMLElement {
-  const swatch = el(
-    'span',
-    {
-      class: 'folio-preset-swatch',
-      style: `background:${preset.snapshot.colors.backgroundColor};color:${preset.snapshot.colors.textColor}`,
-    },
-    'Aa',
-  );
-
-  const pickBtn = el(
-    'button',
-    {
-      type: 'button',
-      class: 'folio-preset-pick',
-      title: `Apply ${preset.name}`,
-    },
-    swatch,
-    el('span', { class: 'folio-preset-name' }, preset.name),
-  );
-  pickBtn.addEventListener('click', () => {
-    ctx.commitUpdate((curr) => applyPresetById(curr, preset.id));
-    ctx.setNotice('ok', `Applied "${preset.name}".`);
-  });
+  const swatch = {
+    bg: preset.snapshot.colors.backgroundColor,
+    fg: preset.snapshot.colors.textColor,
+  };
 
   if (preset.builtIn) {
-    return el(
-      'div',
-      { class: `folio-preset-item${isActive ? ' is-active' : ''}` },
-      pickBtn,
-      el('span', { class: 'folio-toggle-hint' }, 'Built-in'),
-    );
+    return createSelectableRow({
+      selected: isActive,
+      title: preset.name,
+      meta: 'Built-in',
+      swatch,
+      pickTitle: `Apply ${preset.name}`,
+      onSelect: () => {
+        ctx.commitUpdate((curr) => applyPresetById(curr, preset.id));
+        ctx.setNotice('ok', `Preset applied: ${preset.name}`);
+      },
+    });
   }
 
   if (editingIdState.id === preset.id) {
-    const renameInput = el('input', {
-      type: 'text',
-      class: 'folio-input',
+    const renameInput = createTextInput({
       value: preset.name,
-      maxlength: '48',
-      'aria-label': 'Preset name',
-    }) as HTMLInputElement;
-    const saveBtn = el('button', { type: 'button', class: 'folio-btn is-primary' }, 'Save');
-    const cancelBtn = el('button', { type: 'button', class: 'folio-btn' }, 'Cancel');
+      ariaLabel: 'Preset name',
+      maxLength: 48,
+    });
 
     const commitRename = () => {
       const nextName = renameInput.value.trim();
       if (nextName) {
         ctx.commitUpdate((curr) => renameUserPreset(curr, preset.id, nextName));
+        ctx.setNotice('ok', `Preset renamed to ${nextName}`);
       }
       editingIdState.set(null);
     };
 
-    saveBtn.addEventListener('click', commitRename);
-    cancelBtn.addEventListener('click', () => editingIdState.set(null));
     renameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') commitRename();
       if (e.key === 'Escape') editingIdState.set(null);
@@ -99,100 +98,106 @@ function renderPresetRow(
 
     return el(
       'div',
-      { class: `folio-preset-item${isActive ? ' is-active' : ''}` },
-      renameInput,
-      saveBtn,
-      cancelBtn,
+      { class: `ui-list-row${isActive ? ' is-selected' : ''}` },
+      el(
+        'div',
+        { class: 'ui-inline-row', style: 'flex:1;min-width:0' },
+        renameInput,
+        createButton({ label: 'Save', variant: 'secondary', onClick: commitRename }),
+        createButton({ label: 'Cancel', variant: 'text', onClick: () => editingIdState.set(null) }),
+      ),
     );
   }
 
-  const updateBtn = el(
-    'button',
-    {
-      type: 'button',
-      class: 'folio-icon-btn',
-      title: 'Overwrite this preset with current settings',
+  return createSelectableRow({
+    selected: isActive,
+    title: preset.name,
+    swatch,
+    pickTitle: `Apply ${preset.name}`,
+    onSelect: () => {
+      ctx.commitUpdate((curr) => applyPresetById(curr, preset.id));
+      ctx.setNotice('ok', `Preset applied: ${preset.name}`);
     },
-    'Update',
-  );
-  updateBtn.addEventListener('click', () => {
-    ctx.commitUpdate((curr) => saveUserPreset(curr, preset.name, preset.id));
-    ctx.setNotice('ok', `Updated "${preset.name}".`);
+    actions: [
+      createButton({
+        label: 'Update preset',
+        variant: 'icon',
+        icon: 'refresh',
+        title: 'Overwrite with current settings',
+        onClick: () => {
+          ctx.commitUpdate((curr) => saveUserPreset(curr, preset.name, preset.id));
+          ctx.setNotice('ok', `Preset updated: ${preset.name}`);
+        },
+      }),
+      createButton({
+        label: 'Rename preset',
+        variant: 'icon',
+        icon: 'edit',
+        title: 'Rename preset',
+        onClick: () => editingIdState.set(preset.id),
+      }),
+      createButton({
+        label: 'Delete preset',
+        variant: 'icon',
+        icon: 'trash',
+        title: 'Delete preset',
+        onClick: () => {
+          ctx.commitUpdate((curr) => deleteUserPreset(curr, preset.id));
+          ctx.setNotice('ok', `Preset deleted: ${preset.name}`);
+        },
+      }),
+    ],
   });
-
-  const renameBtn = el(
-    'button',
-    { type: 'button', class: 'folio-icon-btn', title: 'Rename preset' },
-    'Rename',
-  );
-  renameBtn.addEventListener('click', () => editingIdState.set(preset.id));
-
-  const deleteBtn = el(
-    'button',
-    { type: 'button', class: 'folio-icon-btn', title: 'Delete preset' },
-    'Delete',
-  );
-  deleteBtn.addEventListener('click', () => {
-    ctx.commitUpdate((curr) => deleteUserPreset(curr, preset.id));
-    ctx.setNotice('ok', `Deleted "${preset.name}".`);
-  });
-
-  return el(
-    'div',
-    { class: `folio-preset-item${isActive ? ' is-active' : ''}` },
-    pickBtn,
-    el('div', { class: 'folio-inline-row' }, updateBtn, renameBtn, deleteBtn),
-  );
 }
 
 export function renderPresetsTab(
   ctx: UiTabContext,
   editingIdState: { id: string | null; set: (id: string | null) => void },
 ): HTMLElement {
-  const wrap = el('div', { class: 'folio-body' });
+  const frag = document.createDocumentFragment();
 
   const builtInList = el(
     'div',
-    { class: 'folio-preset-list' },
+    { class: 'ui-list' },
     ...BUILTIN_PRESETS.map((preset) =>
       renderPresetRow(preset, ctx.settings.activePresetId === preset.id, ctx, editingIdState),
     ),
   );
-  wrap.append(createSection('Curated themes', null, builtInList));
+  frag.append(createGroup('Curated themes', null, builtInList));
 
-  const nameInput = el('input', {
-    type: 'text',
-    class: 'folio-input',
-    placeholder: 'New preset name (e.g. Late Reading)',
-    maxlength: '48',
-    'aria-label': 'New preset name',
-  }) as HTMLInputElement;
-  const saveNewBtn = el('button', { type: 'button', class: 'folio-btn is-primary' }, 'Save preset');
+  const nameInput = createTextInput({
+    placeholder: 'Preset name',
+    ariaLabel: 'New preset name',
+    maxLength: 48,
+  });
 
   const handleSaveNew = () => {
     const clean = nameInput.value.trim();
     if (!clean) {
-      ctx.setNotice('warn', 'Enter a preset name first.');
+      ctx.setNotice('warn', 'Enter a preset name before saving.');
       nameInput.focus();
       return;
     }
     ctx.commitUpdate((curr) => saveUserPreset(curr, clean));
     nameInput.value = '';
-    ctx.setNotice('ok', `Saved preset "${clean}".`);
+    ctx.setNotice('ok', `Preset saved: ${clean}`);
   };
 
-  saveNewBtn.addEventListener('click', handleSaveNew);
   nameInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') handleSaveNew();
   });
 
-  const userList = el('div', { class: 'folio-preset-list' });
+  const saveNewBtn = createButton({
+    label: 'Save preset',
+    variant: 'primary',
+    onClick: handleSaveNew,
+  });
+
+  const userList = el('div', { class: 'ui-list' });
   if (ctx.settings.presets.length === 0) {
     userList.append(
-      el(
-        'p',
-        { class: 'folio-muted-note' },
-        'No saved presets yet. Save your current typography, palette, width, and declutter choices.',
+      createEmptyState(
+        'No saved presets yet. Enter a name above and choose Save preset to store your current settings.',
       ),
     );
   } else {
@@ -203,82 +208,70 @@ export function renderPresetsTab(
     }
   }
 
-  wrap.append(
-    createSection(
-      'Your snapshots',
+  frag.append(
+    createGroup(
+      'Saved presets',
       null,
-      el('div', { class: 'folio-inline-row' }, nameInput, saveNewBtn),
+      el('div', { class: 'ui-inline-row' }, nameInput, saveNewBtn),
       userList,
     ),
   );
 
-  return wrap;
+  const container = el('div', { class: 'ui-group-stack' });
+  container.style.display = 'contents';
+  container.append(frag);
+  return container;
 }
 
 export function renderTypeTab(ctx: UiTabContext): HTMLElement {
-  const wrap = el('div', { class: 'folio-body' });
+  const container = el('div');
+  container.style.display = 'contents';
   const { typography } = ctx.settings;
 
-  const sources: Array<{ id: FontSource; label: string }> = [
+  const sources: ReadonlyArray<{ id: FontSource; label: string }> = [
     { id: 'bundled', label: 'Bundled' },
-    { id: 'os', label: 'OS font' },
+    { id: 'os', label: 'System' },
     { id: 'uploaded', label: 'Upload' },
     { id: 'google', label: 'Google' },
   ];
 
-  const sourceBar = el(
-    'div',
-    { class: 'folio-segmented', role: 'group', 'aria-label': 'Font source' },
-    ...sources.map((src) => {
-      const btn = el(
-        'button',
-        {
-          type: 'button',
-          class: 'folio-seg-btn',
-          'aria-pressed': typography.fontSource === src.id ? 'true' : 'false',
-        },
-        src.label,
-      );
-      btn.addEventListener('click', () => {
-        ctx.commitUpdate((curr) => ({
-          ...curr,
-          activePresetId: null,
-          typography: { ...curr.typography, fontSource: src.id },
-        }));
-      });
-      return btn;
-    }),
-  );
-
-  let sourceDetail: HTMLElement;
-  if (typography.fontSource === 'bundled') {
-    const select = el(
-      'select',
-      { class: 'folio-select', 'aria-label': 'Bundled font family' },
-      ...BUNDLED_FONTS.map((f) =>
-        el(
-          'option',
-          { value: f.name, selected: typography.fontName === f.name },
-          `${f.name} (${f.category})`,
-        ),
-      ),
-    ) as HTMLSelectElement;
-    select.addEventListener('change', () => {
+  const sourceBar = createSegmentedControl({
+    ariaLabel: 'Font source',
+    items: sources,
+    activeId: typography.fontSource,
+    onSelect: (id) => {
       ctx.commitUpdate((curr) => ({
         ...curr,
         activePresetId: null,
-        typography: { ...curr.typography, fontName: select.value },
+        typography: { ...curr.typography, fontSource: id },
       }));
+    },
+  });
+
+  let sourceDetail: HTMLElement;
+  if (typography.fontSource === 'bundled') {
+    const { wrap } = createSelect({
+      ariaLabel: 'Bundled font family',
+      options: BUNDLED_FONTS.map((f) => ({
+        value: f.name,
+        label: `${f.name} (${f.category})`,
+        selected: typography.fontName === f.name,
+      })),
+      onChange: (value) => {
+        ctx.commitUpdate((curr) => ({
+          ...curr,
+          activePresetId: null,
+          typography: { ...curr.typography, fontName: value },
+        }));
+      },
     });
-    sourceDetail = select;
+    sourceDetail = wrap;
   } else if (typography.fontSource === 'os') {
-    const input = el('input', {
-      type: 'text',
-      class: 'folio-input',
+    const input = createTextInput({
       value: typography.customOsFont,
-      placeholder: 'Installed OS font (e.g. Georgia, Charter)',
-      'aria-label': 'Installed OS font name',
-    }) as HTMLInputElement;
+      placeholder: 'Installed font name (e.g. Georgia, Charter)',
+      ariaLabel: 'Installed OS font name',
+    });
     input.addEventListener('change', () => {
       ctx.commitUpdate((curr) => ({
         ...curr,
@@ -288,95 +281,99 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
     });
     sourceDetail = el(
       'div',
-      { class: 'folio-slider-row' },
+      { class: 'ui-group' },
       input,
-      el('p', { class: 'folio-muted-note' }, 'Uses fonts installed locally on your computer.'),
+      el('p', { class: 'ui-helper' }, 'Uses fonts already installed on your device.'),
     );
   } else if (typography.fontSource === 'uploaded') {
-    const fileInput = el('input', {
-      type: 'file',
+    const fileTrigger = createFileTrigger({
       accept: '.woff2,.ttf,.otf',
-      class: 'folio-input',
-      'aria-label': 'Upload local font file',
-    }) as HTMLInputElement;
-
-    fileInput.addEventListener('change', async () => {
-      const file = fileInput.files?.[0];
-      if (!file) return;
-      if (file.size > 1_500_000) {
-        ctx.setNotice('error', 'Font file exceeds 1.5 MB limit.');
-        return;
-      }
-      const extMatch = /\.(woff2|ttf|otf)$/i.exec(file.name);
-      if (!extMatch?.[1]) {
-        ctx.setNotice('error', 'Choose a .woff2, .ttf, or .otf font file.');
-        return;
-      }
-      const format = extMatch[1].toLowerCase() as UploadedFontRecord['format'];
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('Failed to read font file.'));
-        reader.readAsDataURL(file);
-      });
-      const id = `font-${Date.now().toString(36)}`;
-      const name = file.name.replace(/\.(woff2|ttf|otf)$/i, '').slice(0, 48);
-      await ctx.saveUploadedFont({ id, name, dataUrl, format, createdAt: Date.now() });
-      ctx.commitUpdate((curr) => ({
-        ...curr,
-        activePresetId: null,
-        typography: {
-          ...curr.typography,
-          fontSource: 'uploaded',
-          uploadedFontId: id,
-          fontName: name,
-        },
-      }));
-      ctx.setNotice('ok', `Loaded local font "${name}".`);
-    });
-
-    const list = el('div', { class: 'folio-preset-list' });
-    for (const font of ctx.uploadedFonts) {
-      const active = typography.uploadedFontId === font.id;
-      const pick = el(
-        'button',
-        { type: 'button', class: 'folio-preset-pick' },
-        el('span', { class: 'folio-preset-name' }, `${font.name} (.${font.format})`),
-      );
-      pick.addEventListener('click', () => {
+      label: 'Choose font file',
+      ariaLabel: 'Upload local font file',
+      onFile: async (file) => {
+        if (file.size > 1_500_000) {
+          ctx.setNotice('error', 'Font file exceeds 1.5 MB. Choose a smaller subset.');
+          return;
+        }
+        const extMatch = /\.(woff2|ttf|otf)$/i.exec(file.name);
+        if (!extMatch?.[1]) {
+          ctx.setNotice('error', 'Unsupported format. Choose a .woff2, .ttf, or .otf file.');
+          return;
+        }
+        const format = extMatch[1].toLowerCase() as UploadedFontRecord['format'];
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Could not read the selected font file.'));
+          reader.readAsDataURL(file);
+        });
+        const id = `font-${Date.now().toString(36)}`;
+        const name = file.name.replace(/\.(woff2|ttf|otf)$/i, '').slice(0, 48);
+        await ctx.saveUploadedFont({ id, name, dataUrl, format, createdAt: Date.now() });
         ctx.commitUpdate((curr) => ({
           ...curr,
           activePresetId: null,
           typography: {
             ...curr.typography,
             fontSource: 'uploaded',
-            uploadedFontId: font.id,
-            fontName: font.name,
+            uploadedFontId: id,
+            fontName: name,
           },
         }));
-      });
-      const del = el('button', { type: 'button', class: 'folio-icon-btn' }, 'Delete');
-      del.addEventListener('click', () => void ctx.deleteUploadedFont(font.id));
-      list.append(
-        el('div', { class: `folio-preset-item${active ? ' is-active' : ''}` }, pick, del),
-      );
+        ctx.setNotice('ok', `Font loaded: ${name}`);
+      },
+    });
+
+    const list = el('div', { class: 'ui-list' });
+    if (ctx.uploadedFonts.length === 0) {
+      list.append(createEmptyState('No uploaded fonts yet. Choose a .woff2, .ttf, or .otf file above.'));
+    } else {
+      for (const font of ctx.uploadedFonts) {
+        const active = typography.uploadedFontId === font.id;
+        list.append(
+          createSelectableRow({
+            selected: active,
+            title: font.name,
+            meta: `.${font.format}`,
+            onSelect: () => {
+              ctx.commitUpdate((curr) => ({
+                ...curr,
+                activePresetId: null,
+                typography: {
+                  ...curr.typography,
+                  fontSource: 'uploaded',
+                  uploadedFontId: font.id,
+                  fontName: font.name,
+                },
+              }));
+            },
+            actions: [
+              createButton({
+                label: 'Delete font',
+                variant: 'icon',
+                icon: 'trash',
+                title: 'Remove uploaded font',
+                onClick: () => void ctx.deleteUploadedFont(font.id),
+              }),
+            ],
+          }),
+        );
+      }
     }
 
     sourceDetail = el(
       'div',
-      { class: 'folio-slider-row' },
-      fileInput,
+      { class: 'ui-group' },
+      fileTrigger,
       list,
-      el('p', { class: 'folio-muted-note' }, 'Stored offline in local browser storage.'),
+      el('p', { class: 'ui-helper' }, 'Stored locally in your browser for offline use.'),
     );
   } else {
-    const input = el('input', {
-      type: 'text',
-      class: 'folio-input',
+    const input = createTextInput({
       value: typography.googleFontName,
       placeholder: 'Google Font name (e.g. IBM Plex Sans)',
-      'aria-label': 'Google Font family name',
-    }) as HTMLInputElement;
+      ariaLabel: 'Google Font family name',
+    });
     input.addEventListener('change', () => {
       ctx.commitUpdate((curr) => ({
         ...curr,
@@ -386,25 +383,35 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
     });
     sourceDetail = el(
       'div',
-      { class: 'folio-slider-row' },
+      { class: 'ui-group' },
       input,
-      el('p', { class: 'folio-muted-note' }, 'Loaded on gemini.google.com via Google Fonts CSS.'),
+      el('p', { class: 'ui-helper' }, 'Loaded on gemini.google.com from Google Fonts.'),
     );
   }
 
-  wrap.append(createSection('Reading typeface', null, sourceBar, sourceDetail));
+  container.append(createGroup('Reading typeface', null, sourceBar, sourceDetail));
 
   const updateTypo = (patch: Partial<FolioSettings['typography']>, commit: boolean) => {
-    const fn = commit ? ctx.commitUpdate : ctx.previewUpdate;
-    fn((curr) => ({
-      ...curr,
-      activePresetId: null,
-      typography: { ...curr.typography, ...patch },
-    }));
+    if (commit) {
+      ctx.commitUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          typography: { ...curr.typography, ...patch },
+        }),
+        { skipPanelRender: true },
+      );
+    } else {
+      ctx.previewUpdate((curr) => ({
+        ...curr,
+        activePresetId: null,
+        typography: { ...curr.typography, ...patch },
+      }));
+    }
   };
 
-  wrap.append(
-    createSection(
+  container.append(
+    createGroup(
       'Prose metrics',
       null,
       createSliderRow({
@@ -414,7 +421,7 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
         max: 26,
         step: 0.5,
         value: typography.fontSizePx,
-        formatValue: (v) => `${v}px`,
+        formatValue: (v) => `${v} px`,
         onLiveInput: (v) => updateTypo({ fontSizePx: v }, false),
         onCommit: (v) => updateTypo({ fontSizePx: v }, true),
       }),
@@ -447,7 +454,7 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
         max: 0.12,
         step: 0.005,
         value: typography.letterSpacingEm,
-        formatValue: (v) => `${v >= 0 ? '+' : ''}${v.toFixed(3)}em`,
+        formatValue: (v) => `${v >= 0 ? '+' : ''}${v.toFixed(3)} em`,
         onLiveInput: (v) => updateTypo({ letterSpacingEm: v }, false),
         onCommit: (v) => updateTypo({ letterSpacingEm: v }, true),
       }),
@@ -458,29 +465,28 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
         max: 2.2,
         step: 0.05,
         value: typography.paragraphGapEm,
-        formatValue: (v) => `${v.toFixed(2)}em`,
+        formatValue: (v) => `${v.toFixed(2)} em`,
         onLiveInput: (v) => updateTypo({ paragraphGapEm: v }, false),
         onCommit: (v) => updateTypo({ paragraphGapEm: v }, true),
       }),
     ),
   );
 
-  const codeSelect = el(
-    'select',
-    { class: 'folio-select', 'aria-label': 'Code block font' },
-    ...CODE_FONT_OPTIONS.map((name) =>
-      el('option', { value: name, selected: typography.codeFontName === name }, name),
-    ),
-  ) as HTMLSelectElement;
-  codeSelect.addEventListener('change', () => {
-    updateTypo({ codeFontName: codeSelect.value }, true);
+  const { wrap: codeSelectWrap } = createSelect({
+    ariaLabel: 'Code block font',
+    options: CODE_FONT_OPTIONS.map((name) => ({
+      value: name,
+      label: name,
+      selected: typography.codeFontName === name,
+    })),
+    onChange: (value) => updateTypo({ codeFontName: value }, true),
   });
 
-  wrap.append(
-    createSection(
+  container.append(
+    createGroup(
       'Code blocks',
       null,
-      codeSelect,
+      codeSelectWrap,
       createSliderRow({
         id: 'folio-code-size',
         label: 'Code font size',
@@ -488,140 +494,162 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
         max: 22,
         step: 0.5,
         value: typography.codeFontSizePx,
-        formatValue: (v) => `${v}px`,
+        formatValue: (v) => `${v} px`,
         onLiveInput: (v) => updateTypo({ codeFontSizePx: v }, false),
         onCommit: (v) => updateTypo({ codeFontSizePx: v }, true),
       }),
     ),
   );
 
-  return wrap;
+  return container;
 }
 
 export function renderColorsTab(ctx: UiTabContext): HTMLElement {
-  const wrap = el('div', { class: 'folio-body' });
+  const container = el('div');
+  container.style.display = 'contents';
   const { colors, filters } = ctx.settings;
-  const palette = deriveFullSurfacePalette(colors.backgroundColor, colors.textColor);
+  const initialPalette = deriveFullSurfacePalette(colors.backgroundColor, colors.textColor);
 
-  const createColorCard = (
-    label: string,
-    id: string,
-    value: string,
-    onColorChange: (hex: string, commit: boolean) => void,
-  ) => {
-    const picker = el('input', {
-      id,
-      type: 'color',
-      class: 'folio-color-swatch',
-      value,
-      'aria-label': label,
-    }) as HTMLInputElement;
-    const hexInput = el('input', {
-      type: 'text',
-      class: 'folio-input folio-hex-input',
-      value,
-      maxlength: '7',
-      'aria-label': `${label} hex code`,
-    }) as HTMLInputElement;
+  const swatchDescriptors = [
+    { key: 'bgBase' as const, label: 'Canvas' },
+    { key: 'bgSurface' as const, label: 'Sidebar' },
+    { key: 'bgComposer' as const, label: 'Composer' },
+    { key: 'bgUserBubble' as const, label: 'Bubble' },
+    { key: 'bgCode' as const, label: 'Code' },
+  ];
 
-    picker.addEventListener('input', () => {
-      const hex = normalizeHex(picker.value, value);
-      hexInput.value = hex;
-      onColorChange(hex, false);
-    });
-    picker.addEventListener('change', () => {
-      const hex = normalizeHex(picker.value, value);
-      hexInput.value = hex;
-      onColorChange(hex, true);
-    });
-    hexInput.addEventListener('change', () => {
-      const hex = normalizeHex(hexInput.value, value);
-      hexInput.value = hex;
-      picker.value = hex;
-      onColorChange(hex, true);
-    });
-
-    return el(
-      'div',
-      { class: 'folio-color-card' },
-      el('label', { class: 'folio-label', for: id }, label),
-      el('div', { class: 'folio-color-inputs' }, picker, hexInput),
-    );
-  };
-
-  const updateColors = (patch: Partial<FolioSettings['colors']>, commit: boolean) => {
-    const fn = commit ? ctx.commitUpdate : ctx.previewUpdate;
-    fn((curr) => ({
-      ...curr,
-      activePresetId: null,
-      colors: { ...curr.colors, ...patch },
-    }));
-  };
-
-  const swatchStrip = el(
-    'div',
-    { class: 'folio-inline-row' },
-    ...[
-      { label: 'Canvas', color: palette.bgBase },
-      { label: 'Sidebar', color: palette.bgSurface },
-      { label: 'Composer', color: palette.bgComposer },
-      { label: 'Bubble', color: palette.bgUserBubble },
-      { label: 'Code', color: palette.bgCode },
-    ].map((s) =>
-      el('span', {
-        class: 'folio-swatch-chip',
-        title: `${s.label}: ${s.color}`,
-        style: `background:${s.color}`,
-      }),
-    ),
-    el('span', { class: 'folio-readout' }, `${palette.contrastRatio}:1 contrast`),
+  const chipEls = swatchDescriptors.map((s) =>
+    el('span', {
+      class: 'ui-palette-chip',
+      title: `${s.label}: ${initialPalette[s.key]}`,
+      style: `background:${initialPalette[s.key]}`,
+    }),
+  );
+  const contrastLabel = el(
+    'span',
+    { class: 'ui-readout' },
+    `${initialPalette.contrastRatio}:1 contrast`,
   );
 
-  wrap.append(
-    createSection(
-      'Full-surface palette',
+  const syncPaletteStrip = () => {
+    const p = deriveFullSurfacePalette(
+      ctx.settings.colors.backgroundColor,
+      ctx.settings.colors.textColor,
+    );
+    swatchDescriptors.forEach((s, i) => {
+      const chip = chipEls[i];
+      if (!chip) return;
+      chip.style.background = p[s.key];
+      chip.title = `${s.label}: ${p[s.key]}`;
+    });
+    contrastLabel.textContent = `${p.contrastRatio}:1 contrast`;
+  };
+
+  const colorGrid = el('div', {
+    class: `ui-color-grid${colors.useCustomColors ? '' : ' is-disabled'}`,
+  });
+
+  const updateColors = (patch: Partial<FolioSettings['colors']>, commit: boolean) => {
+    if (commit) {
+      ctx.commitUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          colors: { ...curr.colors, ...patch },
+        }),
+        { skipPanelRender: true },
+      );
+      if (patch.useCustomColors !== undefined) {
+        colorGrid.classList.toggle('is-disabled', !patch.useCustomColors);
+      }
+      syncPaletteStrip();
+    } else {
+      ctx.previewUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          colors: { ...curr.colors, ...patch },
+        }),
+        syncPaletteStrip,
+      );
+    }
+  };
+
+  colorGrid.append(
+    createColorField({
+      id: 'folio-bg-color',
+      label: 'Background',
+      value: colors.backgroundColor,
+      normalize: normalizeHex,
+      onLiveInput: (hex) => updateColors({ backgroundColor: hex }, false),
+      onCommit: (hex) => updateColors({ backgroundColor: hex }, true),
+    }),
+    createColorField({
+      id: 'folio-text-color',
+      label: 'Text',
+      value: colors.textColor,
+      normalize: normalizeHex,
+      onLiveInput: (hex) => updateColors({ textColor: hex }, false),
+      onCommit: (hex) => updateColors({ textColor: hex }, true),
+    }),
+  );
+
+  const paletteRow = el(
+    'div',
+    { class: 'ui-row' },
+    el('div', { class: 'ui-chip-row' }, ...chipEls),
+    contrastLabel,
+  );
+
+  container.append(
+    createGroup(
+      'Surface palette',
       null,
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-use-custom-colors',
-        label: 'Enable custom theme colors',
+        label: 'Use custom theme colors',
         hint: 'Derives sidebar, composer, bubbles, and code surfaces automatically',
         checked: colors.useCustomColors,
         onChange: (checked) => updateColors({ useCustomColors: checked }, true),
       }),
-      el(
-        'div',
-        { class: `folio-color-grid${colors.useCustomColors ? '' : ' folio-disabled-dim'}` },
-        createColorCard('Background', 'folio-bg-color', colors.backgroundColor, (hex, commit) =>
-          updateColors({ backgroundColor: hex }, commit),
-        ),
-        createColorCard('Text', 'folio-text-color', colors.textColor, (hex, commit) =>
-          updateColors({ textColor: hex }, commit),
-        ),
-      ),
-      swatchStrip,
+      colorGrid,
+      paletteRow,
     ),
   );
 
   const updateFilters = (patch: Partial<FolioSettings['filters']>, commit: boolean) => {
-    const fn = commit ? ctx.commitUpdate : ctx.previewUpdate;
-    fn((curr) => ({
-      ...curr,
-      activePresetId: null,
-      filters: { ...curr.filters, ...patch },
-    }));
+    if (commit) {
+      ctx.commitUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          filters: { ...curr.filters, ...patch },
+        }),
+        { skipPanelRender: true },
+      );
+    } else {
+      ctx.previewUpdate((curr) => ({
+        ...curr,
+        activePresetId: null,
+        filters: { ...curr.filters, ...patch },
+      }));
+    }
   };
 
-  const resetFiltersBtn = el(
-    'button',
-    { type: 'button', class: 'folio-icon-btn' },
-    'Reset filters',
-  );
-  resetFiltersBtn.addEventListener('click', () => {
-    updateFilters({ brightness: 100, contrast: 100, sepia: 0, grayscale: 0 }, true);
+  const resetFiltersBtn = createButton({
+    label: 'Reset filters',
+    variant: 'text',
+    onClick: () => {
+      ctx.commitUpdate((curr) => ({
+        ...curr,
+        activePresetId: null,
+        filters: { brightness: 100, contrast: 100, sepia: 0, grayscale: 0 },
+      }));
+    },
   });
 
-  wrap.append(
-    createSection(
+  container.append(
+    createGroup(
       'Display filters',
       resetFiltersBtn,
       createSliderRow({
@@ -671,39 +699,37 @@ export function renderColorsTab(ctx: UiTabContext): HTMLElement {
     ),
   );
 
-  return wrap;
+  return container;
 }
 
 export function renderLayoutTab(ctx: UiTabContext): HTMLElement {
-  const wrap = el('div', { class: 'folio-body' });
-  const { layout, focusMode } = ctx.settings;
+  const container = el('div');
+  container.style.display = 'contents';
+  const { layout } = ctx.settings;
 
   const updateLayout = (patch: Partial<FolioSettings['layout']>, commit: boolean) => {
-    const fn = commit ? ctx.commitUpdate : ctx.previewUpdate;
-    fn((curr) => ({
-      ...curr,
-      activePresetId: null,
-      layout: { ...curr.layout, ...patch },
-    }));
+    if (commit) {
+      ctx.commitUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          layout: { ...curr.layout, ...patch },
+        }),
+        { skipPanelRender: true },
+      );
+    } else {
+      ctx.previewUpdate((curr) => ({
+        ...curr,
+        activePresetId: null,
+        layout: { ...curr.layout, ...patch },
+      }));
+    }
   };
 
-  wrap.append(
-    createSection(
-      'Reading canvas & focus',
+  container.append(
+    createGroup(
+      'Reading canvas',
       null,
-      createToggleRow({
-        id: 'folio-layout-focus',
-        label: 'Focus Mode (Alt+Shift+M)',
-        hint: 'Collapses sidebar to slim rail and hides footer disclaimer',
-        checked: focusMode,
-        onChange: (checked) => {
-          ctx.commitUpdate((curr) => ({
-            ...curr,
-            activePresetId: null,
-            focusMode: checked,
-          }));
-        },
-      }),
       createSliderRow({
         id: 'folio-chat-width',
         label: 'Conversation width',
@@ -718,70 +744,74 @@ export function renderLayoutTab(ctx: UiTabContext): HTMLElement {
     ),
   );
 
-  wrap.append(
-    createSection(
-      'Viewport ergonomics',
+  container.append(
+    createGroup(
+      'Viewport controls',
       null,
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-scroll-corner',
-        label: 'Move scroll-to-bottom button to corner',
-        hint: 'Prevents the floating arrow from overlapping formulas or tables',
+        label: 'Dock scroll-to-bottom button to corner',
+        hint: 'Keeps the floating arrow clear of formulas and tables',
         checked: layout.moveScrollButtonToCorner,
         onChange: (checked) => updateLayout({ moveScrollButtonToCorner: checked }, true),
       }),
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-compact-pills',
-        label: 'Compact file attachment pills',
-        hint: 'Slims inline PDF and document chips in prompts and composer',
+        label: 'Compact file attachment chips',
+        hint: 'Slims inline PDF and document chips in prompts',
         checked: layout.compactAttachmentPills,
         onChange: (checked) => updateLayout({ compactAttachmentPills: checked }, true),
       }),
     ),
   );
 
-  return wrap;
+  return container;
 }
 
 export function renderCleanTab(ctx: UiTabContext): HTMLElement {
-  const wrap = el('div', { class: 'folio-body' });
+  const container = el('div');
+  container.style.display = 'contents';
   const { declutter } = ctx.settings;
 
   const updateDeclutter = (patch: Partial<FolioSettings['declutter']>) => {
-    ctx.commitUpdate((curr) => ({
-      ...curr,
-      activePresetId: null,
-      declutter: { ...curr.declutter, ...patch },
-    }));
+    ctx.commitUpdate(
+      (curr) => ({
+        ...curr,
+        activePresetId: null,
+        declutter: { ...curr.declutter, ...patch },
+      }),
+      { skipPanelRender: true },
+    );
   };
 
-  wrap.append(
-    createSection(
+  container.append(
+    createGroup(
       'Interface decluttering',
       null,
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-hide-upgrades',
-        label: 'Hide Upgrade / AI Pro / Ultra prompts',
-        hint: 'Removes upsell banners and buttons while keeping model switcher',
+        label: 'Hide upgrade prompts',
+        hint: 'Removes upsell banners and buttons while keeping the model switcher',
         checked: declutter.hideUpgradePrompts,
         onChange: (checked) => updateDeclutter({ hideUpgradePrompts: checked }),
       }),
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-hide-disclaimer',
         label: 'Hide footer disclaimer',
-        hint: 'Hides "Gemini can make mistakes" notice below composer',
+        hint: 'Hides the notice below the message composer',
         checked: declutter.hideFooterDisclaimer,
         onChange: (checked) => updateDeclutter({ hideFooterDisclaimer: checked }),
       }),
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-hide-cards',
         label: 'Hide new-chat suggestion cards',
-        hint: 'Keeps the Ask Gemini composer ready without prompt chips',
+        hint: 'Keeps the composer ready without prompt chips',
         checked: declutter.hideNewChatCards,
         onChange: (checked) => updateDeclutter({ hideNewChatCards: checked }),
       }),
-      createToggleRow({
+      createSwitchRow({
         id: 'folio-hover-actions',
-        label: 'Fade message action rows until hover',
+        label: 'Show message actions on hover',
         hint: 'Reveals copy and feedback controls on hover or keyboard focus',
         checked: declutter.hoverOnlyMessageActions,
         onChange: (checked) => updateDeclutter({ hoverOnlyMessageActions: checked }),
@@ -789,24 +819,20 @@ export function renderCleanTab(ctx: UiTabContext): HTMLElement {
     ),
   );
 
-  wrap.append(
-    createSection(
-      'Hide sidebar items',
+  container.append(
+    createGroup(
+      'Sidebar items',
       null,
-      el(
-        'p',
-        { class: 'folio-muted-note' },
-        'Applies to both the expanded sidebar and the collapsed icon rail.',
-      ),
+      el('p', { class: 'ui-helper' }, 'Applies to both the expanded sidebar and the icon rail.'),
       ...SIDEBAR_ITEMS.map((item) =>
-        createToggleRow({
+        createSwitchRow({
           id: `folio-sb-${item.key}`,
           label: `Hide ${item.label}`,
           checked: Boolean(declutter.hiddenSidebarItems[item.key]),
           onChange: (checked) => {
             updateDeclutter({
               hiddenSidebarItems: {
-                ...declutter.hiddenSidebarItems,
+                ...ctx.settings.declutter.hiddenSidebarItems,
                 [item.key]: checked,
               },
             });
@@ -816,63 +842,60 @@ export function renderCleanTab(ctx: UiTabContext): HTMLElement {
     ),
   );
 
-  return wrap;
+  return container;
 }
 
 export function renderBackupTab(
   ctx: UiTabContext,
   resetConfirmState: { armed: boolean; set: (v: boolean) => void },
 ): HTMLElement {
-  const wrap = el('div', { class: 'folio-body' });
+  const container = el('div');
+  container.style.display = 'contents';
 
-  const downloadBtn = el('button', { type: 'button', class: 'folio-btn is-primary' }, 'Download JSON');
-  downloadBtn.addEventListener('click', () => {
-    const json = exportSettingsJson(ctx.settings);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `folio-for-gemini-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    ctx.setNotice('ok', 'Downloaded backup JSON.');
+  const downloadBtn = createButton({
+    label: 'Download JSON',
+    variant: 'primary',
+    icon: 'download',
+    onClick: () => {
+      const json = exportSettingsJson(ctx.settings);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `folio-for-gemini-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      ctx.setNotice('ok', 'Backup downloaded.');
+    },
   });
 
-  const copyBtn = el('button', { type: 'button', class: 'folio-btn' }, 'Copy JSON');
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(exportSettingsJson(ctx.settings));
-      ctx.setNotice('ok', 'Copied backup JSON to clipboard.');
-    } catch {
-      ctx.setNotice('error', 'Clipboard access denied.');
-    }
+  const copyBtn = createButton({
+    label: 'Copy JSON',
+    variant: 'secondary',
+    icon: 'copy',
+    onClick: async () => {
+      try {
+        await navigator.clipboard.writeText(exportSettingsJson(ctx.settings));
+        ctx.setNotice('ok', 'Backup copied to clipboard.');
+      } catch {
+        ctx.setNotice('error', 'Clipboard access was denied. Use Download JSON instead.');
+      }
+    },
   });
 
-  wrap.append(
-    createSection(
-      'Export settings & presets',
+  container.append(
+    createGroup(
+      'Export settings',
       null,
-      el('div', { class: 'folio-inline-row' }, downloadBtn, copyBtn),
-      el(
-        'p',
-        { class: 'folio-muted-note' },
-        'Exports your full configuration and all custom preset snapshots.',
-      ),
+      el('div', { class: 'ui-inline-row' }, downloadBtn, copyBtn),
+      el('p', { class: 'ui-helper' }, 'Exports your active settings and all saved presets.'),
     ),
   );
 
-  const importTextarea = el('textarea', {
-    class: 'folio-textarea',
-    placeholder: 'Paste exported Folio JSON here, or choose a .json file below...',
-    'aria-label': 'Import settings JSON',
-  }) as HTMLTextAreaElement;
-
-  const importFileInput = el('input', {
-    type: 'file',
-    accept: '.json,application/json',
-    class: 'folio-input',
-    'aria-label': 'Choose JSON backup file',
-  }) as HTMLInputElement;
+  const importTextarea = createTextarea({
+    placeholder: 'Paste exported Folio JSON here, or choose a .json file below',
+    ariaLabel: 'Import settings JSON',
+  });
 
   const applyImportJson = (rawText: string) => {
     try {
@@ -886,54 +909,74 @@ export function renderBackupTab(
       if (missingUpload) {
         ctx.setNotice(
           'warn',
-          `Imported settings. Re-upload local font "${missingLocalFontRef}" in the Type tab on this device.`,
+          `Settings imported. Re-upload "${missingLocalFontRef}" in the Type tab on this device.`,
         );
       } else {
-        ctx.setNotice('ok', 'Imported settings and presets.');
+        ctx.setNotice('ok', 'Backup imported.');
       }
       importTextarea.value = '';
     } catch (err: unknown) {
-      ctx.setNotice('error', err instanceof Error ? err.message : 'Failed to import JSON.');
+      ctx.setNotice(
+        'error',
+        err instanceof Error ? err.message : 'Invalid JSON backup. Check the file and try again.',
+      );
     }
   };
 
-  importFileInput.addEventListener('change', async () => {
-    const file = importFileInput.files?.[0];
-    if (!file) return;
-    const text = await file.text();
-    applyImportJson(text);
-    importFileInput.value = '';
+  const importFileTrigger = createFileTrigger({
+    accept: '.json,application/json',
+    label: 'Choose JSON file',
+    ariaLabel: 'Choose JSON backup file',
+    onFile: async (file) => {
+      const text = await file.text();
+      applyImportJson(text);
+    },
   });
 
-  const importBtn = el('button', { type: 'button', class: 'folio-btn' }, 'Import pasted JSON');
-  importBtn.addEventListener('click', () => applyImportJson(importTextarea.value));
+  const importBtn = createButton({
+    label: 'Import JSON',
+    variant: 'secondary',
+    onClick: () => applyImportJson(importTextarea.value),
+  });
 
-  wrap.append(
-    createSection(
+  container.append(
+    createGroup(
       'Import backup',
       null,
-      importFileInput,
+      importFileTrigger,
       importTextarea,
-      importBtn,
+      el('div', { class: 'ui-inline-row' }, importBtn),
     ),
   );
 
-  const resetBtn = el(
-    'button',
-    { type: 'button', class: 'folio-btn is-danger' },
-    resetConfirmState.armed ? 'Confirm reset all settings' : 'Reset all settings to default',
-  );
-  resetBtn.addEventListener('click', () => {
-    if (!resetConfirmState.armed) {
-      resetConfirmState.set(true);
-      return;
-    }
-    resetConfirmState.set(false);
-    ctx.commitUpdate(() => structuredClone(DEFAULT_SETTINGS));
-    ctx.setNotice('ok', 'Restored default settings.');
+  const resetBtn = createButton({
+    label: resetConfirmState.armed ? 'Confirm reset' : 'Reset all settings',
+    variant: resetConfirmState.armed ? 'danger' : 'secondary',
+    onClick: () => {
+      if (!resetConfirmState.armed) {
+        resetConfirmState.set(true);
+        return;
+      }
+      resetConfirmState.set(false);
+      ctx.commitUpdate(() => structuredClone(DEFAULT_SETTINGS));
+      ctx.setNotice('ok', 'All settings reset to defaults.');
+    },
   });
 
-  wrap.append(createSection('Reset', null, resetBtn));
+  container.append(
+    createGroup(
+      'Reset',
+      null,
+      el('div', { class: 'ui-inline-row' }, resetBtn),
+      el(
+        'p',
+        { class: 'ui-helper' },
+        resetConfirmState.armed
+          ? 'Select Confirm reset to restore defaults and clear saved presets.'
+          : 'Restores default typography, palette, layout, and declutter settings.',
+      ),
+    ),
+  );
 
-  return wrap;
+  return container;
 }

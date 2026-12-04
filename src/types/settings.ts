@@ -45,7 +45,6 @@ export interface DeclutterSettings {
 }
 
 export interface SettingsSnapshot {
-  focusMode: boolean;
   typography: TypographySettings;
   colors: ColorSettings;
   filters: FilterSettings;
@@ -112,7 +111,6 @@ export const DEFAULT_HIDDEN_SIDEBAR_ITEMS: Record<SidebarItemKey, boolean> = {
 };
 
 export const DEFAULT_SNAPSHOT: SettingsSnapshot = {
-  focusMode: false,
   typography: {
     fontSource: 'bundled',
     fontName: 'Atkinson Hyperlegible Next',

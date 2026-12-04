@@ -11,18 +11,25 @@ describe('shared Popup and Side Panel UI', () => {
     await uploadedFontsStorage.setValue([]);
   });
 
-  it('mounts popup mode with Master Toggle, Focus Mode, quick sliders, and Side Panel trigger', async () => {
+  it('mounts popup mode with master switch, quick sliders, and Side Panel trigger', async () => {
     const onOpenSidePanel = vi.fn();
     const container = document.getElementById('app')!;
     const unmount = await mountFolioUi(container, { mode: 'popup', onOpenSidePanel });
 
     expect(document.body.classList.contains('mode-popup')).toBe(true);
     expect(container.textContent).toContain('Folio');
-    expect(container.textContent).toContain('Active');
-    expect(container.textContent).toContain('Focus');
+    expect(container.textContent).toContain('On');
     expect(container.textContent).toContain('Font size');
     expect(container.textContent).toContain('Conversation width');
     expect(container.textContent).toContain('Brightness');
+
+    const masterSwitch = container.querySelector('#folio-master-switch') as HTMLInputElement;
+    expect(masterSwitch?.getAttribute('role')).toBe('switch');
+    expect(masterSwitch.checked).toBe(true);
+    masterSwitch.checked = false;
+    masterSwitch.dispatchEvent(new Event('change'));
+    expect(container.textContent).toContain('Off');
+    expect((await folioSettingsStorage.getValue()).enabled).toBe(false);
 
     const openBtn = [...container.querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Open side panel'),
@@ -34,12 +41,12 @@ describe('shared Popup and Side Panel UI', () => {
     unmount();
   });
 
-  it('mounts sidepanel mode and switches across tabs while persisting changes', async () => {
+  it('mounts sidepanel mode, navigates tabs, keeps inactive panels hidden, and persists changes', async () => {
     const container = document.getElementById('app')!;
     const unmount = await mountFolioUi(container, { mode: 'sidepanel' });
 
     expect(document.body.classList.contains('mode-sidepanel')).toBe(true);
-    const tabs = [...container.querySelectorAll('[role="tab"]')];
+    const tabs = [...container.querySelectorAll('[role="tab"]')] as HTMLButtonElement[];
     expect(tabs.map((t) => t.textContent)).toEqual([
       'Presets',
       'Type',
@@ -49,7 +56,24 @@ describe('shared Popup and Side Panel UI', () => {
       'Backup',
     ]);
 
-    // Save a new preset snapshot
+    const panels = [...container.querySelectorAll('[role="tabpanel"]')] as HTMLElement[];
+    expect(panels.filter((p) => !p.hidden)).toHaveLength(1);
+    expect(panels.filter((p) => p.hidden)).toHaveLength(5);
+
+    // Arrow-key navigation
+    const tablist = container.querySelector('[role="tablist"]') as HTMLElement;
+    tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
+
+    // Update slider fill and readout without tearing down panel DOM
+    const sizeSlider = container.querySelector('#folio-font-size') as HTMLInputElement;
+    sizeSlider.value = '20';
+    sizeSlider.dispatchEvent(new Event('input'));
+    expect(sizeSlider.style.getPropertyValue('--fill')).toBe('57.14%');
+    expect(container.contains(sizeSlider)).toBe(true);
+
+    // Return to Presets via Home key and save a preset snapshot
+    tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
     const presetInput = container.querySelector('input[aria-label="New preset name"]') as HTMLInputElement;
     presetInput.value = 'Deep Study';
     const savePresetBtn = [...container.querySelectorAll('button')].find(
@@ -64,7 +88,7 @@ describe('shared Popup and Side Panel UI', () => {
     const cleanTab = tabs.find((t) => t.textContent === 'Clean') as HTMLButtonElement;
     cleanTab.click();
     const gemsCheck = container.querySelector('#folio-sb-gems') as HTMLInputElement;
-    expect(gemsCheck).toBeTruthy();
+    expect(gemsCheck?.getAttribute('role')).toBe('switch');
     gemsCheck.checked = true;
     gemsCheck.dispatchEvent(new Event('change'));
 

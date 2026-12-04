@@ -3,7 +3,6 @@ import {
   applyAttachmentPillTags,
   applySidebarVisibility,
   applyUpgradeDeclutter,
-  FocusModeController,
 } from '../entrypoints/gemini.content/observer';
 import { applyRootThemeAndTypography } from '../src/styles/theme';
 import { DEFAULT_SETTINGS, type FolioSettings } from '../src/types/settings';
@@ -15,7 +14,7 @@ function createFixtureSettings(overrides: Partial<FolioSettings> = {}): FolioSet
   };
 }
 
-describe('Phase 3 decluttering and Focus Mode observer', () => {
+describe('Phase 3 decluttering and layout observer', () => {
   it('hides selected sidebar items across expanded and collapsed rail lists and restores cleanly', () => {
     document.body.innerHTML = `
       <mat-sidenav aria-label="Side navigation" class="mat-drawer-opened">
@@ -149,62 +148,11 @@ describe('Phase 3 decluttering and Focus Mode observer', () => {
     expect(document.querySelector('.file-preview-chip')?.hasAttribute('data-folio-attachment-pill')).toBe(false);
   });
 
-  it('collapses expanded sidebar on Focus Mode enter and restores it on exit unless manually toggled', () => {
-    document.body.innerHTML = `
-      <mat-sidenav aria-label="Side navigation" class="mat-drawer-opened"></mat-sidenav>
-      <side-navigation-content></side-navigation-content>
-      <button aria-label="Close sidebar"></button>
-      <button aria-label="Open sidebar"></button>
-    `;
-
-    const sidenav = document.querySelector('mat-sidenav')!;
-    const navContent = document.querySelector('side-navigation-content')!;
-    const closeBtn = document.querySelector('button[aria-label="Close sidebar"]') as HTMLButtonElement;
-    const openBtn = document.querySelector('button[aria-label="Open sidebar"]') as HTMLButtonElement;
-
-    const closeSpy = vi.fn(() => {
-      sidenav.classList.remove('mat-drawer-opened');
-      navContent.classList.add('rail');
-    });
-    const openSpy = vi.fn(() => {
-      sidenav.classList.add('mat-drawer-opened');
-      navContent.classList.remove('rail');
-    });
-
-    closeBtn.addEventListener('click', closeSpy);
-    openBtn.addEventListener('click', openSpy);
-
-    const controller = new FocusModeController(document);
-    controller.sync(createFixtureSettings({ focusMode: true }));
-    expect(closeSpy).toHaveBeenCalledTimes(1);
-    expect(sidenav.classList.contains('mat-drawer-opened')).toBe(false);
-
-    controller.sync(createFixtureSettings({ focusMode: false }));
-    expect(openSpy).toHaveBeenCalledTimes(1);
-    expect(sidenav.classList.contains('mat-drawer-opened')).toBe(true);
-
-    // Now test manual override while inside Focus Mode
-    controller.sync(createFixtureSettings({ focusMode: true }));
-    expect(closeSpy).toHaveBeenCalledTimes(2);
-
-    vi.useFakeTimers();
-    vi.advanceTimersByTime(600);
-    openBtn.click(); // User manually re-opens sidebar while in Focus Mode
-    expect(openSpy).toHaveBeenCalledTimes(2);
-
-    controller.sync(createFixtureSettings({ focusMode: false }));
-    // Should NOT issue an extra toggle because sidebar is already open and user toggled manually
-    expect(openSpy).toHaveBeenCalledTimes(2);
-    vi.useRealTimers();
-    controller.destroy();
-  });
-
   it('sets layout and declutter data attributes on documentElement', () => {
     const root = document.createElement('html');
     applyRootThemeAndTypography(
       root,
       createFixtureSettings({
-        focusMode: true,
         layout: {
           chatMaxWidthPercent: 90,
           moveScrollButtonToCorner: true,
@@ -212,6 +160,7 @@ describe('Phase 3 decluttering and Focus Mode observer', () => {
         },
         declutter: {
           ...DEFAULT_SETTINGS.declutter,
+          hideFooterDisclaimer: true,
           hideNewChatCards: true,
           hoverOnlyMessageActions: true,
         },
@@ -219,7 +168,7 @@ describe('Phase 3 decluttering and Focus Mode observer', () => {
       { bodyStack: 'sans-serif', codeStack: 'monospace' },
     );
 
-    expect(root.getAttribute('data-folio-focus')).toBe('true');
+    expect(root.hasAttribute('data-folio-focus')).toBe(false);
     expect(root.getAttribute('data-folio-scroll-corner')).toBe('true');
     expect(root.getAttribute('data-folio-compact-pills')).toBe('true');
     expect(root.getAttribute('data-folio-hide-disclaimer')).toBe('true');

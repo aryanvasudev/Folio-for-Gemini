@@ -83,7 +83,6 @@ export function sanitizeSnapshot(raw: unknown): SettingsSnapshot {
       : {};
 
   return {
-    focusMode: asBoolean(input.focusMode, DEFAULT_SNAPSHOT.focusMode),
     typography: {
       fontSource: sanitizeFontSource(rawTypo.fontSource),
       fontName:
@@ -218,7 +217,6 @@ export function migrateAndSanitizeSettings(raw: unknown): FolioSettings {
 
 export function extractSnapshot(settings: FolioSettings): SettingsSnapshot {
   return sanitizeSnapshot({
-    focusMode: settings.focusMode,
     typography: settings.typography,
     colors: settings.colors,
     filters: settings.filters,

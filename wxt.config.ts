@@ -5,7 +5,7 @@ export default defineConfig({
     name: 'Folio for Gemini',
     short_name: 'Folio',
     description:
-      'Editorial typography, full-surface eye-comfort themes, focus mode, and UI decluttering for Google Gemini.',
+      'Editorial typography, full-surface eye-comfort themes, and UI decluttering for Google Gemini.',
     permissions: ['storage'],
     commands: {
       'toggle-enabled': {
@@ -13,12 +13,6 @@ export default defineConfig({
           default: 'Alt+Shift+F',
         },
         description: 'Toggle Folio for Gemini on or off',
-      },
-      'toggle-focus-mode': {
-        suggested_key: {
-          default: 'Alt+Shift+M',
-        },
-        description: 'Toggle Focus Mode (slim sidebar rail and minimal chrome)',
       },
     },
     web_accessible_resources: [

@@ -188,7 +188,7 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] sidenav-mavatar
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 {
   background-color: var(--folio-bg-composer) !important;
   color: var(--folio-text-primary) !important;
-  border: 1px solid var(--folio-border-subtle) !important;
+  border-color: var(--folio-border-subtle) !important;
 }
 
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button,
@@ -309,23 +309,44 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] button.back-to-
 }
 
 /* ==========================================================================
-   Typography Controls (Protects Material icon fonts and KaTeX math glyphs)
+   Typography Controls (Prose only — preserves composer, user bubble, icons & KaTeX)
    ========================================================================== */
 
 html[data-folio-enabled="true"] .markdown,
-html[data-folio-enabled="true"] .markdown p,
-html[data-folio-enabled="true"] .markdown li,
-html[data-folio-enabled="true"] .markdown blockquote,
-html[data-folio-enabled="true"] .markdown td,
-html[data-folio-enabled="true"] .markdown th,
-html[data-folio-enabled="true"] user-query-content,
-html[data-folio-enabled="true"] user-query-content .query-text,
-html[data-folio-enabled="true"] rich-textarea,
-html[data-folio-enabled="true"] rich-textarea .ql-editor,
-html[data-folio-enabled="true"] rich-textarea .ql-editor p {
+html[data-folio-enabled="true"] .markdown :where(
+  p,
+  li,
+  blockquote,
+  td,
+  th,
+  [data-path-to-node]:not(h1, h2, h3, h4, h5, h6),
+  span:not(
+    .katex,
+    .katex *,
+    .math-inline,
+    .math-inline *,
+    .math-block,
+    .math-block *,
+    code,
+    code *,
+    pre,
+    pre *,
+    strong,
+    strong *,
+    b,
+    b *,
+    h1, h1 *,
+    h2, h2 *,
+    h3, h3 *,
+    h4, h4 *,
+    h5, h5 *,
+    h6, h6 *
+  )
+) {
   font-family: var(--folio-font-family) !important;
   font-size: var(--folio-font-size) !important;
   font-weight: var(--folio-font-weight) !important;
+  font-variation-settings: normal !important;
   line-height: var(--folio-line-height) !important;
   letter-spacing: var(--folio-letter-spacing) !important;
 }
@@ -335,6 +356,28 @@ html[data-folio-enabled="true"] .markdown h2,
 html[data-folio-enabled="true"] .markdown h3,
 html[data-folio-enabled="true"] .markdown h4 {
   font-family: var(--folio-font-family) !important;
+  font-variation-settings: normal !important;
+  letter-spacing: var(--folio-letter-spacing) !important;
+}
+
+/* Sent user messages: apply full typography including line-height */
+html[data-folio-enabled="true"] user-query-content .query-text,
+html[data-folio-enabled="true"] user-query-content .query-text p {
+  font-family: var(--folio-font-family) !important;
+  font-size: var(--folio-font-size) !important;
+  font-weight: var(--folio-font-weight) !important;
+  font-variation-settings: normal !important;
+  line-height: var(--folio-line-height) !important;
+  letter-spacing: var(--folio-letter-spacing) !important;
+}
+
+/* Composer input: match font, weight, size & tracking while keeping compact pill height */
+html[data-folio-enabled="true"] rich-textarea .ql-editor,
+html[data-folio-enabled="true"] rich-textarea .ql-editor p {
+  font-family: var(--folio-font-family) !important;
+  font-size: var(--folio-font-size) !important;
+  font-weight: var(--folio-font-weight) !important;
+  font-variation-settings: normal !important;
   letter-spacing: var(--folio-letter-spacing) !important;
 }
 
@@ -373,7 +416,9 @@ html[data-folio-enabled="true"] .markdown :not(pre) > code {
    Reading Column Width & Table/Code Scaling (Keep Composer Native Size)
    ========================================================================== */
 
-html[data-folio-enabled="true"] {
+html[data-folio-enabled="true"] #chat-history,
+html[data-folio-enabled="true"] .chat-history-scroll-container,
+html[data-folio-enabled="true"] .conversation-container {
   --bard-chat-window-content-width-default: 100% !important;
 }
 
@@ -402,14 +447,8 @@ html[data-folio-enabled="true"] .markdown table {
   max-width: 100% !important;
 }
 
-/* Keep the Ask Gemini composer comfortably proportioned instead of stretching edge-to-edge */
-html[data-folio-enabled="true"] .input-area-container {
-  max-width: min(760px, var(--folio-chat-max-width)) !important;
-  margin-inline: auto !important;
-}
-
 /* ==========================================================================
-   Phase 3: Layout, Focus Mode & Decluttering
+   Phase 3: Layout & Decluttering
    ========================================================================== */
 
 /* Elements tagged by Folio's MutationObserver for hiding (sidebar items, upsells) */
@@ -452,10 +491,13 @@ html[data-folio-enabled="true"][data-folio-compact-pills="true"] input-area-v2 [
   object-fit: cover !important;
 }
 
-/* Hide footer disclaimer (or automatically in Focus Mode) */
+/* Hide footer disclaimer while keeping its layout space so the composer keeps default bottom spacing */
 html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] hallucination-disclaimer,
+html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] hallucination-disclaimer *,
 html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] .capabilities-disclaimer {
-  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  user-select: none !important;
 }
 
 /* Hide / quiet new-chat greeting suggestion cards while keeping composer visible */

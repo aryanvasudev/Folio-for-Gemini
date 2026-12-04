@@ -1,0 +1,112 @@
+@font-face {
+  font-family: "Folio UI Instrument Sans";
+  src: url("/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio UI Literata";
+  src: url("/fonts/literata.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen Literata";
+  src: url("/fonts/literata.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen Newsreader";
+  src: url("/fonts/newsreader.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen Source Serif 4";
+  src: url("/fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Folio Specimen JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark light;
+
+  --bg-base: #1F2123;
+  --bg-raised: #272A2D;
+  --border-rule: #36393D;
+  --text-ink: #E6E3DC;
+  --text-muted: #A09E98;
+  --accent-foil: #D2A851;
+  --text-on-accent: #1B1708;
+
+  --bg-hover: color-mix(in srgb, var(--bg-raised) 88%, var(--text-ink) 12%);
+  --bg-pressed: color-mix(in srgb, var(--bg-raised) 80%, var(--text-ink) 20%);
+  --accent-hover: color-mix(in srgb, var(--accent-foil) 86%, var(--text-ink) 14%);
+  --accent-pressed: color-mix(in srgb, var(--accent-foil) 82%, var(--bg-base) 18%);
+  --border-strong: color-mix(in srgb, var(--border-rule) 65%, var(--text-muted) 35%);
+
+  --status-ok: #6AC191;
+  --status-warn: #D2A851;
+  --status-error: #DF7B7B;
+
+  --font-serif: "Folio UI Literata", Georgia, serif;
+  --font-sans: "Folio UI Instrument Sans", system-ui, -apple-system, sans-serif;
+
+  --gutter: 16px;
+  --radius-specimen: 10px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+  --dur-fast: 140ms;
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-base: #F5F5F3;
+    --bg-raised: #FFFFFF;
+    --border-rule: #DAD9D4;
+    --text-ink: #1F2123;
+    --text-muted: #5E605C;
+    --accent-foil: #84621A;
+    --text-on-accent: #FFFFFF;
+
+    --status-ok: #246F47;
+    --status-warn: #84621A;
+    --status-error: #B03A3A;
+  }
+}

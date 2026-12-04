@@ -82,28 +82,10 @@ export const GEMINI_SELECTORS = {
     drawer: 'mat-sidenav[aria-label="Side navigation"], mat-sidenav',
     navV2: 'side-navigation-v2',
     navContent: 'side-navigation-content',
-    railClass: 'rail',
-    drawerOpenedClass: 'mat-drawer-opened',
     mainNavList: 'mat-nav-list[aria-label="Main actions menu"], mat-nav-list.gds-sidenav-list',
     pinnedNavList: 'mat-nav-list[aria-label="Additional actions menu"], mat-nav-list.top-action-list-pinned',
     chatsSection: 'expandable-section[data-test-id="chats-expandable-section"]',
     conversationsList: 'conversations-list[data-test-id="all-conversations"]',
-    toggleButtons: [
-      'button[aria-label="Close sidebar"]',
-      'button[data-test-id="side-nav-sparkle-button"][aria-label="Open sidebar"]',
-      'gem-icon-button[data-test-id="side-nav-menu-button"] button',
-      'gem-icon-button[data-test-id="side-nav-menu-button"]',
-      'button[aria-label="Main menu"]',
-    ],
-    openSidebarButtons: [
-      'button[data-test-id="side-nav-sparkle-button"][aria-label="Open sidebar"]',
-      'button[aria-label="Open sidebar"]',
-      'button[aria-label="Main menu"]',
-    ],
-    closeSidebarButtons: [
-      'button[aria-label="Close sidebar"]',
-      'button[aria-label="Main menu"]',
-    ],
     newChatButton: 'gem-nav-list-item[data-test-id="new-chat-button"], a[href="/app"][aria-label="New chat"], a[data-test-id="side-nav-sparkle-button"]',
   },
 

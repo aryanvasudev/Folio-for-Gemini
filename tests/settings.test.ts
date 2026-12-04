@@ -32,7 +32,6 @@ describe('settings defaults, snapshots, and validation', () => {
 
     const modified = {
       ...paper,
-      focusMode: true,
       layout: { ...paper.layout, chatMaxWidthPercent: 88 },
       declutter: {
         ...paper.declutter,
@@ -47,11 +46,9 @@ describe('settings defaults, snapshots, and validation', () => {
     expect(withSaved.activePresetId).toBe(savedId);
 
     const switchedBack = applyPresetById(withSaved, 'builtin:warm-charcoal');
-    expect(switchedBack.focusMode).toBe(false);
     expect(switchedBack.layout.chatMaxWidthPercent).toBe(76);
 
     const reapplied = applyPresetById(switchedBack, savedId);
-    expect(reapplied.focusMode).toBe(true);
     expect(reapplied.layout.chatMaxWidthPercent).toBe(88);
     expect(reapplied.declutter.hideFooterDisclaimer).toBe(true);
     expect(reapplied.declutter.hiddenSidebarItems.gems).toBe(true);

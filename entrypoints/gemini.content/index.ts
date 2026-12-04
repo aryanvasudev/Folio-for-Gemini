@@ -13,7 +13,7 @@ import {
 } from '../../src/styles/fonts';
 import { applyRootThemeAndTypography } from '../../src/styles/theme';
 import type { FolioSettings, UploadedFontRecord } from '../../src/types/settings';
-import { FocusModeController, reconcileDeclutterDom, startGeminiDomObserver } from './observer';
+import { reconcileDeclutterDom, startGeminiDomObserver } from './observer';
 import './styles.css';
 
 const BOOT_CACHE_KEY = '__folio_boot_v1';
@@ -42,7 +42,6 @@ function writeBootCache(settings: FolioSettings): void {
     const minimal = {
       version: settings.version,
       enabled: settings.enabled,
-      focusMode: settings.focusMode,
       typography: settings.typography,
       colors: settings.colors,
       filters: settings.filters,
@@ -57,7 +56,6 @@ function writeBootCache(settings: FolioSettings): void {
 function applyAll(
   settings: FolioSettings,
   uploadedFonts: UploadedFontRecord[],
-  focusController?: FocusModeController,
 ): void {
   const root = document.documentElement;
   if (!root) return;
@@ -82,7 +80,6 @@ function applyAll(
 
   if (document.body) {
     reconcileDeclutterDom(document, settings);
-    focusController?.sync(settings);
   }
 }
 
@@ -91,8 +88,6 @@ export default defineContentScript({
   runAt: 'document_start',
 
   async main(ctx) {
-    const focusController = new FocusModeController(document);
-
     // 1. Synchronous pre-paint hydration to eliminate FOUC
     const bootCached = readBootCache();
     if (bootCached) {
@@ -109,26 +104,25 @@ export default defineContentScript({
     currentSettings = migrateAndSanitizeSettings(storedSettings);
     currentUploadedFonts = Array.isArray(storedFonts) ? storedFonts : [];
     writeBootCache(currentSettings);
-    applyAll(currentSettings, currentUploadedFonts, focusController);
+    applyAll(currentSettings, currentUploadedFonts);
 
     const observerHandle = startGeminiDomObserver(document, window, () => currentSettings);
     ctx.onInvalidated(() => {
       observerHandle.destroy();
-      focusController.destroy();
     });
 
     // 3. Live synchronization across Popup, Side Panel, and Keyboard Commands
     const unwatchSettings = folioSettingsStorage.watch((next) => {
       currentSettings = migrateAndSanitizeSettings(next);
       writeBootCache(currentSettings);
-      applyAll(currentSettings, currentUploadedFonts, focusController);
+      applyAll(currentSettings, currentUploadedFonts);
       observerHandle.reconcileNow();
     });
 
     const unwatchFonts = uploadedFontsStorage.watch((nextFonts) => {
       currentUploadedFonts = Array.isArray(nextFonts) ? nextFonts : [];
       if (currentSettings) {
-        applyAll(currentSettings, currentUploadedFonts, focusController);
+        applyAll(currentSettings, currentUploadedFonts);
       }
     });
 
