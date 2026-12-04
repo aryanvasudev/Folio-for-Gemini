@@ -13,6 +13,7 @@ import {
 } from '../../src/styles/fonts';
 import { applyRootThemeAndTypography } from '../../src/styles/theme';
 import type { FolioSettings, UploadedFontRecord } from '../../src/types/settings';
+import { FocusModeController, reconcileDeclutterDom, startGeminiDomObserver } from './observer';
 import './styles.css';
 
 const BOOT_CACHE_KEY = '__folio_boot_v1';
@@ -53,7 +54,11 @@ function writeBootCache(settings: FolioSettings): void {
   }
 }
 
-function applyAll(settings: FolioSettings, uploadedFonts: UploadedFontRecord[]): void {
+function applyAll(
+  settings: FolioSettings,
+  uploadedFonts: UploadedFontRecord[],
+  focusController?: FocusModeController,
+): void {
   const root = document.documentElement;
   if (!root) return;
 
@@ -74,13 +79,20 @@ function applyAll(settings: FolioSettings, uploadedFonts: UploadedFontRecord[]):
   const bodyStack = resolveBodyFontStack(settings.typography, activeUploadedFont);
   const codeStack = resolveCodeFontStack(settings.typography.codeFontName);
   applyRootThemeAndTypography(root, settings, { bodyStack, codeStack });
+
+  if (document.body) {
+    reconcileDeclutterDom(document, settings);
+    focusController?.sync(settings);
+  }
 }
 
 export default defineContentScript({
   matches: ['https://gemini.google.com/*'],
   runAt: 'document_start',
 
-  async main() {
+  async main(ctx) {
+    const focusController = new FocusModeController(document);
+
     // 1. Synchronous pre-paint hydration to eliminate FOUC
     const bootCached = readBootCache();
     if (bootCached) {
@@ -97,20 +109,32 @@ export default defineContentScript({
     currentSettings = migrateAndSanitizeSettings(storedSettings);
     currentUploadedFonts = Array.isArray(storedFonts) ? storedFonts : [];
     writeBootCache(currentSettings);
-    applyAll(currentSettings, currentUploadedFonts);
+    applyAll(currentSettings, currentUploadedFonts, focusController);
 
-    // 3. Live synchronization across Popup, Side Panel, and Keyboard Commands
-    folioSettingsStorage.watch((next) => {
-      currentSettings = migrateAndSanitizeSettings(next);
-      writeBootCache(currentSettings);
-      applyAll(currentSettings, currentUploadedFonts);
+    const observerHandle = startGeminiDomObserver(document, window, () => currentSettings);
+    ctx.onInvalidated(() => {
+      observerHandle.destroy();
+      focusController.destroy();
     });
 
-    uploadedFontsStorage.watch((nextFonts) => {
+    // 3. Live synchronization across Popup, Side Panel, and Keyboard Commands
+    const unwatchSettings = folioSettingsStorage.watch((next) => {
+      currentSettings = migrateAndSanitizeSettings(next);
+      writeBootCache(currentSettings);
+      applyAll(currentSettings, currentUploadedFonts, focusController);
+      observerHandle.reconcileNow();
+    });
+
+    const unwatchFonts = uploadedFontsStorage.watch((nextFonts) => {
       currentUploadedFonts = Array.isArray(nextFonts) ? nextFonts : [];
       if (currentSettings) {
-        applyAll(currentSettings, currentUploadedFonts);
+        applyAll(currentSettings, currentUploadedFonts, focusController);
       }
+    });
+
+    ctx.onInvalidated(() => {
+      unwatchSettings();
+      unwatchFonts();
     });
   },
 });

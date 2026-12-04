@@ -208,6 +208,12 @@ export function applyRootThemeAndTypography(
     root.removeAttribute('data-folio-theme');
     root.removeAttribute('data-folio-custom-colors');
     root.removeAttribute('data-folio-has-filter');
+    root.removeAttribute('data-folio-focus');
+    root.removeAttribute('data-folio-scroll-corner');
+    root.removeAttribute('data-folio-compact-pills');
+    root.removeAttribute('data-folio-hide-disclaimer');
+    root.removeAttribute('data-folio-hide-new-chat-cards');
+    root.removeAttribute('data-folio-hover-actions');
     for (const prop of FOLIO_CSS_VARS) {
       root.style.removeProperty(prop);
     }
@@ -244,6 +250,24 @@ export function applyRootThemeAndTypography(
   root.style.setProperty('--folio-code-font-family', resolvedFonts.codeStack);
   root.style.setProperty('--folio-code-font-size', `${settings.typography.codeFontSizePx}px`);
   root.style.setProperty('--folio-chat-max-width', `${settings.layout.chatMaxWidthPercent}%`);
+
+  const setToggleAttr = (name: string, active: boolean) => {
+    if (active) {
+      root.setAttribute(name, 'true');
+    } else {
+      root.removeAttribute(name);
+    }
+  };
+
+  setToggleAttr('data-folio-focus', settings.focusMode);
+  setToggleAttr('data-folio-scroll-corner', settings.layout.moveScrollButtonToCorner);
+  setToggleAttr('data-folio-compact-pills', settings.layout.compactAttachmentPills);
+  setToggleAttr(
+    'data-folio-hide-disclaimer',
+    settings.declutter.hideFooterDisclaimer || settings.focusMode,
+  );
+  setToggleAttr('data-folio-hide-new-chat-cards', settings.declutter.hideNewChatCards);
+  setToggleAttr('data-folio-hover-actions', settings.declutter.hoverOnlyMessageActions);
 
   const filterCss = buildFilterCss(settings.filters);
   if (filterCss) {

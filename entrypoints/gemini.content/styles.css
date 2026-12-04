@@ -256,23 +256,105 @@ html[data-folio-enabled="true"] .markdown :not(pre) > code {
   letter-spacing: normal !important;
 }
 
-/* Code & table horizontal expansion aligned with chat width */
+/* Code & table horizontal expansion aligned with chat width (non-compounding) */
+html[data-folio-enabled="true"] {
+  --bard-chat-window-content-width-default: 100% !important;
+}
+
+html[data-folio-enabled="true"] .conversation-container,
+html[data-folio-enabled="true"] .input-area-container,
+html[data-folio-enabled="true"] prompt-flow-bar,
+html[data-folio-enabled="true"] hallucination-disclaimer {
+  width: 100% !important;
+  max-width: var(--folio-chat-max-width) !important;
+  margin-inline: auto !important;
+}
+
 html[data-folio-enabled="true"] user-query,
+html[data-folio-enabled="true"] user-query-content,
+html[data-folio-enabled="true"] model-response,
+html[data-folio-enabled="true"] model-response-content,
+html[data-folio-enabled="true"] structured-content-container,
 html[data-folio-enabled="true"] response-element,
 html[data-folio-enabled="true"] thinking-overlay,
 html[data-folio-enabled="true"] model-response-disclaimers,
-html[data-folio-enabled="true"] .conversation-container,
+html[data-folio-enabled="true"] input-area-v2,
+html[data-folio-enabled="true"] .markdown [data-path-to-node],
 html[data-folio-enabled="true"] table-block table,
 html[data-folio-enabled="true"] .markdown table,
-html[data-folio-enabled="true"] .input-area-container,
-html[data-folio-enabled="true"] prompt-flow-bar {
-  max-width: var(--folio-chat-max-width) !important;
-}
-
 html[data-folio-enabled="true"] code-block,
 html[data-folio-enabled="true"] table-block,
 html[data-folio-enabled="true"] .table-block,
 html[data-folio-enabled="true"] .table-content {
-  width: 100% !important;
   max-width: 100% !important;
+}
+
+/* ==========================================================================
+   Phase 3: Layout, Focus Mode & Decluttering
+   ========================================================================== */
+
+/* Elements tagged by Folio's MutationObserver for hiding (sidebar items, upsells) */
+html[data-folio-enabled="true"] [data-folio-hidden="true"] {
+  display: none !important;
+}
+
+/* Reposition scroll-to-bottom button to bottom-right corner */
+html[data-folio-enabled="true"][data-folio-scroll-corner="true"] back-to-bottom-fab {
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  z-index: 50 !important;
+}
+
+/* Compact inline PDF & file attachment pills */
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] user-query [class*="file-preview"],
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] user-query [class*="attachment"],
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] input-area-v2 [class*="file-preview"],
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] input-area-v2 [class*="attachment"],
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] [data-folio-attachment-pill="true"] {
+  min-height: 28px !important;
+  max-height: 36px !important;
+  padding: 3px 9px !important;
+  gap: 6px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  line-height: 1.2 !important;
+}
+
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] [data-folio-attachment-pill="true"] img,
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] user-query [class*="file-preview"] img,
+html[data-folio-enabled="true"][data-folio-compact-pills="true"] input-area-v2 [class*="file-preview"] img {
+  width: 18px !important;
+  height: 18px !important;
+  object-fit: cover !important;
+}
+
+/* Hide footer disclaimer (or automatically in Focus Mode) */
+html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] hallucination-disclaimer,
+html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] .capabilities-disclaimer {
+  display: none !important;
+}
+
+/* Hide / quiet new-chat greeting suggestion cards while keeping composer visible */
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] [class*="zero-state"] [class*="card"],
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] [class*="suggestion-card"],
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] [class*="suggestion-chip"],
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] prompt-flow-bar:not(.in-conversation) {
+  display: none !important;
+}
+
+/* Fade message action rows until hovered or keyboard-focused */
+html[data-folio-enabled="true"][data-folio-hover-actions="true"] message-actions {
+  opacity: 0 !important;
+  transition: opacity 160ms ease !important;
+}
+
+html[data-folio-enabled="true"][data-folio-hover-actions="true"] .conversation-container:hover message-actions,
+html[data-folio-enabled="true"][data-folio-hover-actions="true"] model-response:hover message-actions,
+html[data-folio-enabled="true"][data-folio-hover-actions="true"] message-actions:focus-within {
+  opacity: 1 !important;
 }
