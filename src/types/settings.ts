@@ -81,16 +81,6 @@ export interface FolioExportPayload {
   settings: FolioSettings;
 }
 
-export const BUNDLED_FONT_NAMES = [
-  'Atkinson Hyperlegible Next',
-  'Inter',
-  'Literata',
-  'Newsreader',
-  'Source Serif 4',
-  'Plus Jakarta Sans',
-  'JetBrains Mono',
-] as const;
-
 export const CODE_FONT_OPTIONS = [
   'Inherit',
   'JetBrains Mono',

@@ -215,7 +215,6 @@ export function startGeminiDomObserver(
   getCurrentSettings: () => FolioSettings | null,
 ): ObserverHandle {
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-  let lastPath = win.location.pathname;
 
   const runPass = () => {
     const settings = getCurrentSettings();
@@ -234,9 +233,6 @@ export function startGeminiDomObserver(
   };
 
   const mutationObserver = new MutationObserver(() => {
-    if (win.location.pathname !== lastPath) {
-      lastPath = win.location.pathname;
-    }
     schedulePass();
   });
 
@@ -259,18 +255,15 @@ export function startGeminiDomObserver(
 
   win.history.pushState = function (...args: Parameters<History['pushState']>) {
     origPushState(...args);
-    lastPath = win.location.pathname;
     schedulePass();
   };
 
   win.history.replaceState = function (...args: Parameters<History['replaceState']>) {
     origReplaceState(...args);
-    lastPath = win.location.pathname;
     schedulePass();
   };
 
   const onPopState = () => {
-    lastPath = win.location.pathname;
     schedulePass();
   };
   win.addEventListener('popstate', onPopState);
@@ -281,6 +274,7 @@ export function startGeminiDomObserver(
       if (debounceTimer !== null) {
         clearTimeout(debounceTimer);
       }
+      doc.removeEventListener('DOMContentLoaded', startObservingRoot);
       mutationObserver.disconnect();
       win.removeEventListener('popstate', onPopState);
       win.history.pushState = origPushState;

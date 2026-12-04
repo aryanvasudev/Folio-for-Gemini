@@ -176,32 +176,3 @@ export const SIDEBAR_ITEMS: readonly SidebarItemDescriptor[] = [
     hrefPrefixes: ['/settings'],
   },
 ];
-
-/**
- * Gemini CSS custom properties observed in Phase 0 stylesheet inspection.
- * Used to keep Gemini's Material/Luminous/Bard components aligned with Folio's derived palette.
- */
-export const GEMINI_CSS_TOKENS = {
-  chatContentWidthDefault: '--bard-chat-window-content-width-default',
-  lumiSurfaceBright: '--lumi-sys-color--surface-bright',
-  lumiOnSurface: '--lumi-sys-color--on-surface',
-  lumiOnSurfaceLow: '--lumi-sys-color--on-surface-low',
-  gemSurfaceContainer: '--gem-sys-color--surface-container',
-  gemSurfaceBright: '--gem-sys-color--surface-bright',
-  matOnSurface: '--mat-sys-on-surface',
-  bardSidenavDesktopBg: '--bard-color-sidenav-background-desktop',
-  bardSidenavMobileBg: '--bard-color-sidenav-background-mobile',
-  bardFooterBg: '--bard-color-footer-background',
-  bardResponseFlippedBg: '--bard-color-response-container-flipped-background',
-  bardModeSwitcherContainer: '--bard-color-mode-switcher-container',
-  bardModeSwitcherSlider: '--bard-color-mode-switcher-slider',
-  bardNewConversationBtn: '--bard-color-new-conversation-button',
-  bardOnNewConversationBtn: '--bard-color-on-new-conversation-button',
-} as const;
-
-/**
- * Phase 0 CSP result: fonts.googleapis.com stylesheet loaded cleanly with 0 violations.
- */
-export const GEMINI_CSP_CAPABILITIES = {
-  allowsGoogleFontsStylesheet: true,
-} as const;

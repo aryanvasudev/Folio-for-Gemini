@@ -98,17 +98,13 @@ export function deriveFullSurfacePalette(backgroundColor: string, textColor: str
   const textLum = getRelativeLuminance(textPrimary);
   const isLightTheme = bgLum > 0.42 || (bgLum > 0.22 && bgLum > textLum);
 
-  const bgSurface = isLightTheme
-    ? mixHex(bgBase, textPrimary, 0.045)
-    : mixHex(bgBase, textPrimary, 0.055);
+  const bgSurface = mixHex(bgBase, textPrimary, isLightTheme ? 0.045 : 0.055);
 
   const bgComposer = isLightTheme
     ? mixHex(bgBase, '#FFFFFF', 0.58)
     : mixHex(bgBase, textPrimary, 0.085);
 
-  const bgUserBubble = isLightTheme
-    ? mixHex(bgBase, textPrimary, 0.085)
-    : mixHex(bgBase, textPrimary, 0.115);
+  const bgUserBubble = mixHex(bgBase, textPrimary, isLightTheme ? 0.085 : 0.115);
 
   const bgCode = isLightTheme
     ? mixHex(bgBase, '#0F172A', 0.065)
@@ -172,7 +168,7 @@ export function buildFilterCss(filters: FilterSettings): string | null {
   return parts.join(' ');
 }
 
-const FOLIO_CSS_VARS = [
+const PALETTE_CSS_VARS = [
   '--folio-bg-base',
   '--folio-bg-surface',
   '--folio-bg-composer',
@@ -186,6 +182,10 @@ const FOLIO_CSS_VARS = [
   '--folio-accent-solid',
   '--folio-hover-surface',
   '--folio-color-scheme',
+] as const;
+
+const FOLIO_CSS_VARS = [
+  ...PALETTE_CSS_VARS,
   '--folio-font-family',
   '--folio-font-size',
   '--folio-font-weight',
@@ -235,7 +235,7 @@ export function applyRootThemeAndTypography(
   } else {
     root.setAttribute('data-folio-custom-colors', 'false');
     root.removeAttribute('data-folio-theme');
-    for (const key of FOLIO_CSS_VARS.slice(0, 13)) {
+    for (const key of PALETTE_CSS_VARS) {
       root.style.removeProperty(key);
     }
   }

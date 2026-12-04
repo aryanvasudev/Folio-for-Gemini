@@ -185,12 +185,13 @@ export async function mountFolioUi(
   let pendingFrameCallback: (() => void) | null = null;
   let isLocalPendingWrite = false;
 
-  const syncActiveUploadedSpecimen = () => {
+  const syncSpecimen = () => {
     const match =
       settings.typography.fontSource === 'uploaded' && settings.typography.uploadedFontId
         ? uploadedFonts.find((f) => f.id === settings.typography.uploadedFontId) ?? null
         : null;
     syncUploadedFontFace(document, match);
+    specimen.update(settings, uploadedFonts);
   };
 
   const scheduleStorageWrite = (next: FolioSettings, immediate: boolean) => {
@@ -242,8 +243,7 @@ export async function mountFolioUi(
 
   const flushPreviewFrame = () => {
     previewRafId = null;
-    syncActiveUploadedSpecimen();
-    specimen.update(settings, uploadedFonts);
+    syncSpecimen();
     pendingFrameCallback?.();
     pendingFrameCallback = null;
   };
@@ -276,8 +276,7 @@ export async function mountFolioUi(
       settings = migrateAndSanitizeSettings(mutator(settings));
       resetConfirmArmed = false;
       masterSwitch.setChecked(settings.enabled);
-      syncActiveUploadedSpecimen();
-      specimen.update(settings, uploadedFonts);
+      syncSpecimen();
       if (!opts?.skipPanelRender) {
         renderActiveView();
       }
@@ -287,8 +286,7 @@ export async function mountFolioUi(
       const next = [...uploadedFonts.filter((f) => f.id !== record.id), record];
       uploadedFonts = next;
       await uploadedFontsStorage.setValue(next);
-      syncActiveUploadedSpecimen();
-      specimen.update(settings, uploadedFonts);
+      syncSpecimen();
       renderActiveView();
     },
     deleteUploadedFont: async (id) => {
@@ -302,8 +300,7 @@ export async function mountFolioUi(
         });
         scheduleStorageWrite(settings, true);
       }
-      syncActiveUploadedSpecimen();
-      specimen.update(settings, uploadedFonts);
+      syncSpecimen();
       renderActiveView();
     },
     setNotice: showNotice,
@@ -351,12 +348,38 @@ export async function mountFolioUi(
       ),
     );
 
+    const createQuickSlider = (opts: {
+      id: string;
+      label: string;
+      min: number;
+      max: number;
+      step: number;
+      value: number;
+      formatValue: (v: number) => string;
+      patch: (curr: FolioSettings, value: number) => FolioSettings;
+    }) =>
+      createSliderRow({
+        id: opts.id,
+        label: opts.label,
+        min: opts.min,
+        max: opts.max,
+        step: opts.step,
+        value: opts.value,
+        formatValue: opts.formatValue,
+        onLiveInput: (v) =>
+          tabContext.previewUpdate((curr) => ({ ...opts.patch(curr, v), activePresetId: null })),
+        onCommit: (v) =>
+          tabContext.commitUpdate((curr) => ({ ...opts.patch(curr, v), activePresetId: null }), {
+            skipPanelRender: true,
+          }),
+      });
+
     renderActiveView = () => {
       const allPresets = getAllPresets(settings);
       const quickGroup = createGroup(
         'Quick adjustments',
         null,
-        createSliderRow({
+        createQuickSlider({
           id: 'popup-font-size',
           label: 'Font size',
           min: 12,
@@ -364,23 +387,9 @@ export async function mountFolioUi(
           step: 0.5,
           value: settings.typography.fontSizePx,
           formatValue: (v) => `${v} px`,
-          onLiveInput: (v) =>
-            tabContext.previewUpdate((curr) => ({
-              ...curr,
-              activePresetId: null,
-              typography: { ...curr.typography, fontSizePx: v },
-            })),
-          onCommit: (v) =>
-            tabContext.commitUpdate(
-              (curr) => ({
-                ...curr,
-                activePresetId: null,
-                typography: { ...curr.typography, fontSizePx: v },
-              }),
-              { skipPanelRender: true },
-            ),
+          patch: (curr, v) => ({ ...curr, typography: { ...curr.typography, fontSizePx: v } }),
         }),
-        createSliderRow({
+        createQuickSlider({
           id: 'popup-chat-width',
           label: 'Conversation width',
           min: 45,
@@ -388,23 +397,9 @@ export async function mountFolioUi(
           step: 1,
           value: settings.layout.chatMaxWidthPercent,
           formatValue: (v) => `${v}%`,
-          onLiveInput: (v) =>
-            tabContext.previewUpdate((curr) => ({
-              ...curr,
-              activePresetId: null,
-              layout: { ...curr.layout, chatMaxWidthPercent: v },
-            })),
-          onCommit: (v) =>
-            tabContext.commitUpdate(
-              (curr) => ({
-                ...curr,
-                activePresetId: null,
-                layout: { ...curr.layout, chatMaxWidthPercent: v },
-              }),
-              { skipPanelRender: true },
-            ),
+          patch: (curr, v) => ({ ...curr, layout: { ...curr.layout, chatMaxWidthPercent: v } }),
         }),
-        createSliderRow({
+        createQuickSlider({
           id: 'popup-brightness',
           label: 'Brightness',
           min: 60,
@@ -412,21 +407,7 @@ export async function mountFolioUi(
           step: 1,
           value: settings.filters.brightness,
           formatValue: (v) => `${v}%`,
-          onLiveInput: (v) =>
-            tabContext.previewUpdate((curr) => ({
-              ...curr,
-              activePresetId: null,
-              filters: { ...curr.filters, brightness: v },
-            })),
-          onCommit: (v) =>
-            tabContext.commitUpdate(
-              (curr) => ({
-                ...curr,
-                activePresetId: null,
-                filters: { ...curr.filters, brightness: v },
-              }),
-              { skipPanelRender: true },
-            ),
+          patch: (curr, v) => ({ ...curr, filters: { ...curr.filters, brightness: v } }),
         }),
       );
 
@@ -592,8 +573,7 @@ export async function mountFolioUi(
   }
 
   shell.append(toastSlot);
-  syncActiveUploadedSpecimen();
-  specimen.update(settings, uploadedFonts);
+  syncSpecimen();
   renderActiveView();
   container.replaceChildren(shell);
 
@@ -601,15 +581,13 @@ export async function mountFolioUi(
     if (isLocalPendingWrite || writeTimer !== null) return;
     settings = migrateAndSanitizeSettings(next ?? DEFAULT_SETTINGS);
     masterSwitch.setChecked(settings.enabled);
-    syncActiveUploadedSpecimen();
-    specimen.update(settings, uploadedFonts);
+    syncSpecimen();
     renderActiveView();
   });
 
   const unwatchFonts = uploadedFontsStorage.watch((nextFonts) => {
     uploadedFonts = Array.isArray(nextFonts) ? nextFonts : [];
-    syncActiveUploadedSpecimen();
-    specimen.update(settings, uploadedFonts);
+    syncSpecimen();
     renderActiveView();
   });
 

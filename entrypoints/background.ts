@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { getSettings, updateSettings } from '../src/storage/settings';
+import { updateSettings } from '../src/storage/settings';
 
 export default defineBackground(() => {
   browser.commands.onCommand.addListener(async (command) => {
@@ -13,15 +13,6 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || typeof message !== 'object') return undefined;
-
-    if (message.type === 'folio:get-settings') {
-      getSettings()
-        .then((settings) => sendResponse({ ok: true, settings }))
-        .catch((err: unknown) =>
-          sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
-        );
-      return true;
-    }
 
     if (message.type === 'folio:open-sidepanel') {
       const windowId =

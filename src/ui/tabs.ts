@@ -50,6 +50,30 @@ export interface UiTabContext {
   setNotice: (kind: 'ok' | 'warn' | 'error', text: string) => void;
 }
 
+function createTabContainer(...children: Array<Node | null | undefined>): HTMLElement {
+  const container = el('div', undefined, ...children);
+  container.style.display = 'contents';
+  return container;
+}
+
+function createSectionUpdater<K extends 'typography' | 'colors' | 'filters' | 'layout' | 'declutter'>(
+  ctx: UiTabContext,
+  section: K,
+): (patch: Partial<FolioSettings[K]>, commit: boolean, onFrame?: () => void) => void {
+  return (patch, commit, onFrame) => {
+    const apply = (curr: FolioSettings): FolioSettings => ({
+      ...curr,
+      activePresetId: null,
+      [section]: { ...curr[section], ...patch },
+    });
+    if (commit) {
+      ctx.commitUpdate(apply, { skipPanelRender: true });
+    } else {
+      ctx.previewUpdate(apply, onFrame);
+    }
+  };
+}
+
 function renderPresetRow(
   preset: PresetRecord,
   isActive: boolean,
@@ -217,15 +241,11 @@ export function renderPresetsTab(
     ),
   );
 
-  const container = el('div', { class: 'ui-group-stack' });
-  container.style.display = 'contents';
-  container.append(frag);
-  return container;
+  return createTabContainer(frag);
 }
 
 export function renderTypeTab(ctx: UiTabContext): HTMLElement {
-  const container = el('div');
-  container.style.display = 'contents';
+  const container = createTabContainer();
   const { typography } = ctx.settings;
 
   const sources: ReadonlyArray<{ id: FontSource; label: string }> = [
@@ -391,24 +411,7 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
 
   container.append(createGroup('Reading typeface', null, sourceBar, sourceDetail));
 
-  const updateTypo = (patch: Partial<FolioSettings['typography']>, commit: boolean) => {
-    if (commit) {
-      ctx.commitUpdate(
-        (curr) => ({
-          ...curr,
-          activePresetId: null,
-          typography: { ...curr.typography, ...patch },
-        }),
-        { skipPanelRender: true },
-      );
-    } else {
-      ctx.previewUpdate((curr) => ({
-        ...curr,
-        activePresetId: null,
-        typography: { ...curr.typography, ...patch },
-      }));
-    }
-  };
+  const updateTypo = createSectionUpdater(ctx, 'typography');
 
   container.append(
     createGroup(
@@ -505,8 +508,7 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
 }
 
 export function renderColorsTab(ctx: UiTabContext): HTMLElement {
-  const container = el('div');
-  container.style.display = 'contents';
+  const container = createTabContainer();
   const { colors, filters } = ctx.settings;
   const initialPalette = deriveFullSurfacePalette(colors.backgroundColor, colors.textColor);
 
@@ -549,29 +551,16 @@ export function renderColorsTab(ctx: UiTabContext): HTMLElement {
     class: `ui-color-grid${colors.useCustomColors ? '' : ' is-disabled'}`,
   });
 
+  const updateColorSection = createSectionUpdater(ctx, 'colors');
   const updateColors = (patch: Partial<FolioSettings['colors']>, commit: boolean) => {
     if (commit) {
-      ctx.commitUpdate(
-        (curr) => ({
-          ...curr,
-          activePresetId: null,
-          colors: { ...curr.colors, ...patch },
-        }),
-        { skipPanelRender: true },
-      );
+      updateColorSection(patch, true);
       if (patch.useCustomColors !== undefined) {
         colorGrid.classList.toggle('is-disabled', !patch.useCustomColors);
       }
       syncPaletteStrip();
     } else {
-      ctx.previewUpdate(
-        (curr) => ({
-          ...curr,
-          activePresetId: null,
-          colors: { ...curr.colors, ...patch },
-        }),
-        syncPaletteStrip,
-      );
+      updateColorSection(patch, false, syncPaletteStrip);
     }
   };
 
@@ -617,24 +606,7 @@ export function renderColorsTab(ctx: UiTabContext): HTMLElement {
     ),
   );
 
-  const updateFilters = (patch: Partial<FolioSettings['filters']>, commit: boolean) => {
-    if (commit) {
-      ctx.commitUpdate(
-        (curr) => ({
-          ...curr,
-          activePresetId: null,
-          filters: { ...curr.filters, ...patch },
-        }),
-        { skipPanelRender: true },
-      );
-    } else {
-      ctx.previewUpdate((curr) => ({
-        ...curr,
-        activePresetId: null,
-        filters: { ...curr.filters, ...patch },
-      }));
-    }
-  };
+  const updateFilters = createSectionUpdater(ctx, 'filters');
 
   const resetFiltersBtn = createButton({
     label: 'Reset filters',
@@ -703,28 +675,10 @@ export function renderColorsTab(ctx: UiTabContext): HTMLElement {
 }
 
 export function renderLayoutTab(ctx: UiTabContext): HTMLElement {
-  const container = el('div');
-  container.style.display = 'contents';
+  const container = createTabContainer();
   const { layout } = ctx.settings;
 
-  const updateLayout = (patch: Partial<FolioSettings['layout']>, commit: boolean) => {
-    if (commit) {
-      ctx.commitUpdate(
-        (curr) => ({
-          ...curr,
-          activePresetId: null,
-          layout: { ...curr.layout, ...patch },
-        }),
-        { skipPanelRender: true },
-      );
-    } else {
-      ctx.previewUpdate((curr) => ({
-        ...curr,
-        activePresetId: null,
-        layout: { ...curr.layout, ...patch },
-      }));
-    }
-  };
+  const updateLayout = createSectionUpdater(ctx, 'layout');
 
   container.append(
     createGroup(
@@ -769,20 +723,11 @@ export function renderLayoutTab(ctx: UiTabContext): HTMLElement {
 }
 
 export function renderCleanTab(ctx: UiTabContext): HTMLElement {
-  const container = el('div');
-  container.style.display = 'contents';
+  const container = createTabContainer();
   const { declutter } = ctx.settings;
-
-  const updateDeclutter = (patch: Partial<FolioSettings['declutter']>) => {
-    ctx.commitUpdate(
-      (curr) => ({
-        ...curr,
-        activePresetId: null,
-        declutter: { ...curr.declutter, ...patch },
-      }),
-      { skipPanelRender: true },
-    );
-  };
+  const updateDeclutterSection = createSectionUpdater(ctx, 'declutter');
+  const updateDeclutter = (patch: Partial<FolioSettings['declutter']>) =>
+    updateDeclutterSection(patch, true);
 
   container.append(
     createGroup(
@@ -849,8 +794,7 @@ export function renderBackupTab(
   ctx: UiTabContext,
   resetConfirmState: { armed: boolean; set: (v: boolean) => void },
 ): HTMLElement {
-  const container = el('div');
-  container.style.display = 'contents';
+  const container = createTabContainer();
 
   const downloadBtn = createButton({
     label: 'Download JSON',
