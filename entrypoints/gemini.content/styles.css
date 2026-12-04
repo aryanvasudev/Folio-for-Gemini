@@ -1,32 +1,86 @@
 /* ==========================================================================
-   Folio for Gemini — Phase 2 Retheming, Typography & Filter Styles
+   Folio for Gemini — Retheming, Typography, Filters, Layout & Declutter
    Injected at document_start. All overrides are gated behind [data-folio-enabled="true"].
    ========================================================================== */
 
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] {
+/* Apply tokens on BOTH html and body so they beat body.dark-theme / :root .light-theme */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"],
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   color-scheme: var(--folio-color-scheme, dark);
   background-color: var(--folio-bg-base) !important;
   color: var(--folio-text-primary) !important;
 
-  /* Luminous / Material / Bard surface tokens */
+  /* Google Material / Gem Sys Color Tokens */
   --gem-sys-color--surface: var(--folio-bg-base) !important;
-  --gem-sys-color--surface-container: var(--folio-bg-surface) !important;
-  --gem-sys-color--surface-container-low: var(--folio-bg-surface) !important;
-  --gem-sys-color--surface-container-high: var(--folio-bg-composer) !important;
+  --gem-sys-color--surface-dim: var(--folio-bg-base) !important;
   --gem-sys-color--surface-bright: var(--folio-bg-composer) !important;
+  --gem-sys-color--surface-container-lowest: var(--folio-bg-base) !important;
+  --gem-sys-color--surface-container-low: var(--folio-bg-surface) !important;
+  --gem-sys-color--surface-container: var(--folio-bg-surface) !important;
+  --gem-sys-color--surface-container-high: var(--folio-bg-composer) !important;
+  --gem-sys-color--surface-container-highest: var(--folio-bg-user-bubble) !important;
   --gem-sys-color--on-surface: var(--folio-text-primary) !important;
   --gem-sys-color--on-surface-variant: var(--folio-text-muted) !important;
+  --gem-sys-color--on-surface-low: var(--folio-text-muted) !important;
+  --gem-sys-color--outline: var(--folio-border-subtle) !important;
+  --gem-sys-color--outline-variant: var(--folio-border-subtle) !important;
+  --gem-sys-color--secondary-container: var(--folio-accent-subtle) !important;
+  --gem-sys-color--on-secondary-container: var(--folio-text-primary) !important;
+  --gem-sys-color--primary: var(--folio-accent-solid) !important;
 
+  /* Luminous Sys Color Tokens */
   --lumi-sys-color--surface: var(--folio-bg-base) !important;
+  --lumi-sys-color--surface-background: var(--folio-bg-base) !important;
+  --lumi-sys-color--surface-dim: var(--folio-bg-base) !important;
   --lumi-sys-color--surface-bright: var(--folio-bg-composer) !important;
   --lumi-sys-color--on-surface: var(--folio-text-primary) !important;
+  --lumi-sys-color--on-surface-variant: var(--folio-text-muted) !important;
   --lumi-sys-color--on-surface-low: var(--folio-text-muted) !important;
+  --lumi-sys-color--code-background: var(--folio-bg-code) !important;
+  --lumi-sys-color--code-primary-text: var(--folio-text-primary) !important;
   --lumi-sys-color-states--hover-on-surface: var(--folio-hover-surface) !important;
   --lumi-sys-color-states--focus-on-surface: var(--folio-hover-surface) !important;
+  --lumi-sys-color-states--pressed-on-surface: var(--folio-hover-surface) !important;
 
+  /* Angular Material Tokens */
+  --mat-app-background-color: var(--folio-bg-base) !important;
+  --mat-app-text-color: var(--folio-text-primary) !important;
   --mat-sys-surface: var(--folio-bg-base) !important;
   --mat-sys-on-surface: var(--folio-text-primary) !important;
+  --mat-sidenav-container-background-color: var(--folio-bg-surface) !important;
+  --mat-sidenav-content-background-color: var(--folio-bg-base) !important;
+  --mat-sidenav-container-text-color: var(--folio-text-primary) !important;
+  --mat-sidenav-content-text-color: var(--folio-text-primary) !important;
+  --mat-list-list-item-label-text-color: var(--folio-text-primary) !important;
+  --mat-list-list-item-hover-label-text-color: var(--folio-text-primary) !important;
+  --mat-list-list-item-focus-label-text-color: var(--folio-text-primary) !important;
+  --mat-list-list-item-supporting-text-color: var(--folio-text-muted) !important;
+  --mat-list-list-item-leading-icon-color: var(--folio-icon-color) !important;
+  --mat-list-list-item-trailing-icon-color: var(--folio-icon-color) !important;
+  --mat-list-active-indicator-color: var(--folio-accent-subtle) !important;
+  --mat-icon-button-icon-color: var(--folio-icon-color) !important;
+  --mat-menu-container-color: var(--folio-bg-surface) !important;
+  --mat-menu-item-label-text-color: var(--folio-text-primary) !important;
+  --mat-menu-item-icon-color: var(--folio-icon-color) !important;
+  --mat-dialog-container-color: var(--folio-bg-surface) !important;
+  --mat-dialog-subhead-color: var(--folio-text-primary) !important;
+  --mat-dialog-supporting-text-color: var(--folio-text-muted) !important;
+  --mat-select-panel-background-color: var(--folio-bg-surface) !important;
+  --mat-select-enabled-trigger-text-color: var(--folio-text-primary) !important;
+  --mat-card-filled-container-color: var(--folio-bg-surface) !important;
+  --mat-card-elevated-container-color: var(--folio-bg-surface) !important;
+  --mat-form-field-filled-input-text-color: var(--folio-text-primary) !important;
+  --mat-form-field-outlined-input-text-color: var(--folio-text-primary) !important;
+  --mat-form-field-filled-input-text-placeholder-color: var(--folio-text-muted) !important;
+  --mat-form-field-outlined-input-text-placeholder-color: var(--folio-text-muted) !important;
+  --mat-form-field-filled-label-text-color: var(--folio-text-muted) !important;
+  --mat-form-field-outlined-label-text-color: var(--folio-text-muted) !important;
 
+  /* Bard / Gemini App Tokens */
+  --bard-color-synthetic--chat-window-surface: var(--folio-bg-base) !important;
+  --bard-color-synthetic--chat-window-surface-container: var(--folio-bg-surface) !important;
+  --bard-color-synthetic--chat-window-surface-container-high: var(--folio-bg-composer) !important;
+  --bard-color-synthetic--chat-window-surface-container-highest: var(--folio-bg-user-bubble) !important;
   --bard-color-sidenav-background-desktop: var(--folio-bg-surface) !important;
   --bard-color-sidenav-background-mobile: var(--folio-bg-surface) !important;
   --bard-color-footer-background: var(--folio-bg-base) !important;
@@ -36,30 +90,44 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] {
   --bard-color-new-conversation-button: var(--folio-bg-composer) !important;
   --bard-color-on-new-conversation-button: var(--folio-text-primary) !important;
   --bard-color-onhover-conversation-metadata-button-v2: var(--folio-hover-surface) !important;
-
+  --bard-color-custom-primary-container: var(--folio-bg-composer) !important;
+  --bard-color-form-field-placeholder: var(--folio-text-muted) !important;
+  --bard-color-surface-dim-tmp: var(--folio-bg-base) !important;
+  --bard-color-lm-glow-bloom: transparent !important;
   --lm-glow-body-base: transparent !important;
   --lm-glow-body-mid: transparent !important;
 }
 
 /* Syntax highlighting polarity aligned with Folio's derived theme */
-html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="light"] {
-  --bard-color-code-comment: #5f6368;
-  --bard-color-code-variables: #c5221f;
-  --bard-color-code-literal: #a84e00;
-  --bard-color-code-class: #8a5c00;
-  --bard-color-code-string: #137333;
-  --bard-color-code-quotes-and-meta: #1967d2;
-  --bard-color-code-keyword: #7627bb;
+html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="light"],
+html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="light"] body {
+  --bard-color-code-comment: #5f6368 !important;
+  --bard-color-code-variables: #c5221f !important;
+  --bard-color-code-literal: #a84e00 !important;
+  --bard-color-code-class: #8a5c00 !important;
+  --bard-color-code-string: #137333 !important;
+  --bard-color-code-quotes-and-meta: #1967d2 !important;
+  --bard-color-code-keyword: #7627bb !important;
+  --lumi-sys-color--code-blue-text: #1558d6 !important;
+  --lumi-sys-color--code-red-text: #c5221f !important;
+  --lumi-sys-color--code-pink-text: #a1177d !important;
+  --lumi-sys-color--code-green-text: #137333 !important;
+  --lumi-sys-color--code-yellow-text: #945200 !important;
+  --lumi-sys-color--code-purple-text: #6228c7 !important;
+  --lumi-sys-color--code-turquoise-text: #006b6b !important;
+  --lumi-sys-color--code-grey-text: #5f6368 !important;
+  --lumi-sys-color--code-citron-text: #5f6900 !important;
 }
 
-html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="dark"] {
-  --bard-color-code-comment: #9aa0a6;
-  --bard-color-code-variables: #f28b82;
-  --bard-color-code-literal: #fbbc04;
-  --bard-color-code-class: #fdd663;
-  --bard-color-code-string: #81c995;
-  --bard-color-code-quotes-and-meta: #8ab4f8;
-  --bard-color-code-keyword: #c58af9;
+html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="dark"],
+html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="dark"] body {
+  --bard-color-code-comment: #9aa0a6 !important;
+  --bard-color-code-variables: #f28b82 !important;
+  --bard-color-code-literal: #fbbc04 !important;
+  --bard-color-code-class: #fdd663 !important;
+  --bard-color-code-string: #81c995 !important;
+  --bard-color-code-quotes-and-meta: #8ab4f8 !important;
+  --bard-color-code-keyword: #c58af9 !important;
 }
 
 /* Conditional readability filters (no stacking context when neutral) */
@@ -90,27 +158,61 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] .cdk-overlay-pa
   border-color: var(--folio-border-subtle) !important;
 }
 
-/* Ask Gemini composer & input bottom fade */
+/* Ensure sidebar labels, icons, and selected conversation pills stay legible */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav a,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav button,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav span,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav mat-icon,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content a,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content button,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content span,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content mat-icon {
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav .selected,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav [aria-current="page"],
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] conversations-list .selected {
+  background-color: var(--folio-accent-subtle) !important;
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav .overflow-container::after,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav .overflow-container::before,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] sidenav-mavatar-footer {
+  background: var(--folio-bg-surface) !important;
+  background-image: none !important;
+}
+
+/* Ask Gemini composer & bottom fade gradient (transparent top -> base bottom) */
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 {
   background-color: var(--folio-bg-composer) !important;
   color: var(--folio-text-primary) !important;
   border: 1px solid var(--folio-border-subtle) !important;
 }
 
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 span,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 mat-icon,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon {
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] rich-textarea .ql-editor.ql-blank::before {
+  color: var(--folio-text-muted) !important;
+}
+
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-container.input-gradient-overlay,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-container.input-gradient,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] .overlay-input-gradient {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-container.input-gradient {
   background-image: linear-gradient(
-    to top,
-    var(--folio-bg-base) 58%,
-    transparent 100%
+    to bottom,
+    transparent 0%,
+    var(--folio-bg-base) 58%
   ) !important;
 }
 
-/* User prompt bubbles */
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content .user-query-bubble-with-background,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content .query-text-container,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content [class*="bubble"] {
+/* User prompt bubbles — target ONLY the rounded inner bubble, never outer .query-bubble-anchor */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content .user-query-bubble-with-background {
   background-color: var(--folio-bg-user-bubble) !important;
   color: var(--folio-text-primary) !important;
   border-color: var(--folio-border-subtle) !important;
@@ -157,11 +259,22 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] .sources-list {
   color: var(--folio-text-muted) !important;
 }
 
-/* Code blocks & inline code */
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-block,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block pre,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown pre {
+/* Code blocks — paint the unified rounded card container and header cleanly */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .formatted-code-block-internal-container,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-block-decoration {
+  background-color: var(--folio-bg-code) !important;
+  color: var(--folio-text-primary) !important;
+  border-color: var(--folio-border-subtle) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-block-decoration span,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-block-decoration button,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-block-decoration mat-icon,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-container {
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown pre:not(code-block pre) {
   background-color: var(--folio-bg-code) !important;
   border-color: var(--folio-border-subtle) !important;
   color: var(--folio-text-primary) !important;
@@ -245,7 +358,7 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] .katex * {
   color: var(--folio-text-primary) !important;
 }
 
-/* Code block & inline code typography + clean width scaling */
+/* Code block & inline code typography */
 html[data-folio-enabled="true"] code-block pre,
 html[data-folio-enabled="true"] code-block code,
 html[data-folio-enabled="true"] .markdown pre,
@@ -256,37 +369,43 @@ html[data-folio-enabled="true"] .markdown :not(pre) > code {
   letter-spacing: normal !important;
 }
 
-/* Code & table horizontal expansion aligned with chat width (non-compounding) */
+/* ==========================================================================
+   Reading Column Width & Table/Code Scaling (Keep Composer Native Size)
+   ========================================================================== */
+
 html[data-folio-enabled="true"] {
   --bard-chat-window-content-width-default: 100% !important;
 }
 
-html[data-folio-enabled="true"] .conversation-container,
-html[data-folio-enabled="true"] .input-area-container,
-html[data-folio-enabled="true"] prompt-flow-bar,
-html[data-folio-enabled="true"] hallucination-disclaimer {
+html[data-folio-enabled="true"] .conversation-container {
   width: 100% !important;
   max-width: var(--folio-chat-max-width) !important;
   margin-inline: auto !important;
 }
 
 html[data-folio-enabled="true"] user-query,
-html[data-folio-enabled="true"] user-query-content,
-html[data-folio-enabled="true"] model-response,
-html[data-folio-enabled="true"] model-response-content,
-html[data-folio-enabled="true"] structured-content-container,
 html[data-folio-enabled="true"] response-element,
 html[data-folio-enabled="true"] thinking-overlay,
 html[data-folio-enabled="true"] model-response-disclaimers,
-html[data-folio-enabled="true"] input-area-v2,
 html[data-folio-enabled="true"] .markdown [data-path-to-node],
-html[data-folio-enabled="true"] table-block table,
-html[data-folio-enabled="true"] .markdown table,
-html[data-folio-enabled="true"] code-block,
+html[data-folio-enabled="true"] code-block .code-block,
+html[data-folio-enabled="true"] code-block .formatted-code-block-internal-container,
 html[data-folio-enabled="true"] table-block,
 html[data-folio-enabled="true"] .table-block,
 html[data-folio-enabled="true"] .table-content {
   max-width: 100% !important;
+}
+
+html[data-folio-enabled="true"] table-block table,
+html[data-folio-enabled="true"] .markdown table {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Keep the Ask Gemini composer comfortably proportioned instead of stretching edge-to-edge */
+html[data-folio-enabled="true"] .input-area-container {
+  max-width: min(760px, var(--folio-chat-max-width)) !important;
+  margin-inline: auto !important;
 }
 
 /* ==========================================================================

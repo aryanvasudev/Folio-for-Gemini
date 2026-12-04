@@ -52,6 +52,56 @@ describe('Phase 3 decluttering and Focus Mode observer', () => {
     expect(document.querySelector('a[href="/gems"]')?.hasAttribute('data-folio-hidden')).toBe(false);
   });
 
+  it('hides Notebooks without cross-matching Gems and vice versa', () => {
+    document.body.innerHTML = `
+      <mat-sidenav aria-label="Side navigation" class="mat-drawer-opened">
+        <side-navigation-content>
+          <gem-nav-list-item data-test-id="projects-side-nav-entry-button">
+            <button aria-label="Notebooks">Notebooks</button>
+          </gem-nav-list-item>
+          <expandable-section>
+            <button class="expandable-section-header" aria-label="Toggle Notebooks">
+              <span class="expandable-section-title">Notebooks</span>
+            </button>
+          </expandable-section>
+          <a href="/gems" aria-label="Gems">Gems</a>
+        </side-navigation-content>
+      </mat-sidenav>
+    `;
+
+    // Hiding Gems must NOT hide Notebooks
+    applySidebarVisibility(
+      document,
+      createFixtureSettings({
+        declutter: {
+          ...DEFAULT_SETTINGS.declutter,
+          hiddenSidebarItems: { ...DEFAULT_SETTINGS.declutter.hiddenSidebarItems, gems: true },
+        },
+      }),
+    );
+    expect(document.querySelector('a[href="/gems"]')?.getAttribute('data-folio-hidden')).toBe('true');
+    expect(
+      document.querySelector('[data-test-id="projects-side-nav-entry-button"]')?.hasAttribute('data-folio-hidden'),
+    ).toBe(false);
+    expect(document.querySelector('expandable-section')?.hasAttribute('data-folio-hidden')).toBe(false);
+
+    // Hiding Notebooks hides both rail entry and desktop expandable section without touching Gems
+    applySidebarVisibility(
+      document,
+      createFixtureSettings({
+        declutter: {
+          ...DEFAULT_SETTINGS.declutter,
+          hiddenSidebarItems: { ...DEFAULT_SETTINGS.declutter.hiddenSidebarItems, notebooks: true },
+        },
+      }),
+    );
+    expect(document.querySelector('a[href="/gems"]')?.hasAttribute('data-folio-hidden')).toBe(false);
+    expect(
+      document.querySelector('[data-test-id="projects-side-nav-entry-button"]')?.getAttribute('data-folio-hidden'),
+    ).toBe('true');
+    expect(document.querySelector('expandable-section')?.getAttribute('data-folio-hidden')).toBe('true');
+  });
+
   it('removes Upgrade upsells while protecting model switcher and chat prose', () => {
     document.body.innerHTML = `
       <chat-app-banners class="app-upsell-banner">Try Google AI Pro</chat-app-banners>

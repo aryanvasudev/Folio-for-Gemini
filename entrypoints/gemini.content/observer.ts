@@ -97,6 +97,23 @@ export function applySidebarVisibility(doc: Document, settings: FolioSettings): 
           targets.add(resolveSidebarRowElement(el));
         }
       });
+
+      root.querySelectorAll('expandable-section').forEach((section) => {
+        if (section.getAttribute('data-test-id') === 'chats-expandable-section') return;
+        const header = section.querySelector('.expandable-section-header, .expandable-section-title');
+        const headerAria = normalizeText(header?.getAttribute('aria-label'));
+        const headerText = normalizeText(header?.textContent);
+        if (
+          item.ariaLabels.some(
+            (label) =>
+              headerAria === label ||
+              headerAria === `toggle ${label}` ||
+              headerText === label,
+          )
+        ) {
+          targets.add(section);
+        }
+      });
     }
 
     for (const target of targets) {

@@ -149,7 +149,12 @@ export const SIDEBAR_ITEMS: readonly SidebarItemDescriptor[] = [
   {
     key: 'gems',
     label: 'Gems',
-    selectors: ['a[href^="/gems"]', 'gem-nav-list-item[data-test-id*="gem"]'],
+    selectors: [
+      'a[href^="/gems"]',
+      'gem-nav-list-item[data-test-id*="gems"]',
+      'gem-nav-list-item[data-test-id*="gem-manager"]',
+      '[aria-label="Gems"]',
+    ],
     ariaLabels: ['gems', 'gem manager', 'explore gems'],
     hrefPrefixes: ['/gems'],
   },
@@ -170,9 +175,16 @@ export const SIDEBAR_ITEMS: readonly SidebarItemDescriptor[] = [
   {
     key: 'notebooks',
     label: 'Notebooks',
-    selectors: ['button[aria-label="Notebooks"]', 'a[href^="/notebooks"]'],
-    ariaLabels: ['notebooks'],
-    hrefPrefixes: ['/notebooks'],
+    selectors: [
+      'gem-nav-list-item[data-test-id="projects-side-nav-entry-button"]',
+      'button[aria-label="Notebooks"]',
+      'a[href^="/notebooks"]',
+      'a[href^="/projects"]',
+      '[data-test-id*="projects-expandable"]',
+      'projects-list',
+    ],
+    ariaLabels: ['notebooks', 'toggle notebooks'],
+    hrefPrefixes: ['/notebooks', '/projects'],
   },
   {
     key: 'settings',
