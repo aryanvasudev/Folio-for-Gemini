@@ -1,3 +1,5 @@
+import type { FilterSettings, FolioSettings } from '../types/settings';
+
 export interface RgbColor {
   r: number;
   g: number;
@@ -153,5 +155,102 @@ export function paletteToCssVars(palette: DerivedPalette): Record<string, string
     '--folio-accent-subtle': palette.accentSubtle,
     '--folio-accent-solid': palette.accentSolid,
     '--folio-hover-surface': palette.hoverSurface,
+    '--folio-color-scheme': palette.isLightTheme ? 'light' : 'dark',
   };
+}
+
+export function buildFilterCss(filters: FilterSettings): string | null {
+  const { brightness, contrast, sepia, grayscale } = filters;
+  if (brightness === 100 && contrast === 100 && sepia === 0 && grayscale === 0) {
+    return null;
+  }
+  const parts: string[] = [];
+  if (brightness !== 100) parts.push(`brightness(${brightness}%)`);
+  if (contrast !== 100) parts.push(`contrast(${contrast}%)`);
+  if (sepia !== 0) parts.push(`sepia(${sepia}%)`);
+  if (grayscale !== 0) parts.push(`grayscale(${grayscale}%)`);
+  return parts.join(' ');
+}
+
+const FOLIO_CSS_VARS = [
+  '--folio-bg-base',
+  '--folio-bg-surface',
+  '--folio-bg-composer',
+  '--folio-bg-user-bubble',
+  '--folio-bg-code',
+  '--folio-border-subtle',
+  '--folio-text-primary',
+  '--folio-text-muted',
+  '--folio-icon-color',
+  '--folio-accent-subtle',
+  '--folio-accent-solid',
+  '--folio-hover-surface',
+  '--folio-color-scheme',
+  '--folio-font-family',
+  '--folio-font-size',
+  '--folio-font-weight',
+  '--folio-line-height',
+  '--folio-letter-spacing',
+  '--folio-paragraph-gap',
+  '--folio-code-font-family',
+  '--folio-code-font-size',
+  '--folio-chat-max-width',
+  '--folio-filter',
+] as const;
+
+export function applyRootThemeAndTypography(
+  root: HTMLElement,
+  settings: FolioSettings,
+  resolvedFonts: { bodyStack: string; codeStack: string },
+): void {
+  if (!settings.enabled) {
+    root.removeAttribute('data-folio-enabled');
+    root.removeAttribute('data-folio-theme');
+    root.removeAttribute('data-folio-custom-colors');
+    root.removeAttribute('data-folio-has-filter');
+    for (const prop of FOLIO_CSS_VARS) {
+      root.style.removeProperty(prop);
+    }
+    return;
+  }
+
+  root.setAttribute('data-folio-enabled', 'true');
+
+  if (settings.colors.useCustomColors) {
+    const palette = deriveFullSurfacePalette(
+      settings.colors.backgroundColor,
+      settings.colors.textColor,
+    );
+    const vars = paletteToCssVars(palette);
+    root.setAttribute('data-folio-custom-colors', 'true');
+    root.setAttribute('data-folio-theme', palette.isLightTheme ? 'light' : 'dark');
+    for (const [key, value] of Object.entries(vars)) {
+      root.style.setProperty(key, value);
+    }
+  } else {
+    root.setAttribute('data-folio-custom-colors', 'false');
+    root.removeAttribute('data-folio-theme');
+    for (const key of FOLIO_CSS_VARS.slice(0, 13)) {
+      root.style.removeProperty(key);
+    }
+  }
+
+  root.style.setProperty('--folio-font-family', resolvedFonts.bodyStack);
+  root.style.setProperty('--folio-font-size', `${settings.typography.fontSizePx}px`);
+  root.style.setProperty('--folio-font-weight', `${settings.typography.fontWeight}`);
+  root.style.setProperty('--folio-line-height', `${settings.typography.lineHeight}`);
+  root.style.setProperty('--folio-letter-spacing', `${settings.typography.letterSpacingEm}em`);
+  root.style.setProperty('--folio-paragraph-gap', `${settings.typography.paragraphGapEm}em`);
+  root.style.setProperty('--folio-code-font-family', resolvedFonts.codeStack);
+  root.style.setProperty('--folio-code-font-size', `${settings.typography.codeFontSizePx}px`);
+  root.style.setProperty('--folio-chat-max-width', `${settings.layout.chatMaxWidthPercent}%`);
+
+  const filterCss = buildFilterCss(settings.filters);
+  if (filterCss) {
+    root.setAttribute('data-folio-has-filter', 'true');
+    root.style.setProperty('--folio-filter', filterCss);
+  } else {
+    root.removeAttribute('data-folio-has-filter');
+    root.style.removeProperty('--folio-filter');
+  }
 }

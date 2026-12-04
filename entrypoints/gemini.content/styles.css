@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Folio for Gemini — Phase 2 Retheming, Typography & Filter Styles
+   Injected at document_start. All overrides are gated behind [data-folio-enabled="true"].
+   ========================================================================== */
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] {
+  color-scheme: var(--folio-color-scheme, dark);
+  background-color: var(--folio-bg-base) !important;
+  color: var(--folio-text-primary) !important;
+
+  /* Luminous / Material / Bard surface tokens */
+  --gem-sys-color--surface: var(--folio-bg-base) !important;
+  --gem-sys-color--surface-container: var(--folio-bg-surface) !important;
+  --gem-sys-color--surface-container-low: var(--folio-bg-surface) !important;
+  --gem-sys-color--surface-container-high: var(--folio-bg-composer) !important;
+  --gem-sys-color--surface-bright: var(--folio-bg-composer) !important;
+  --gem-sys-color--on-surface: var(--folio-text-primary) !important;
+  --gem-sys-color--on-surface-variant: var(--folio-text-muted) !important;
+
+  --lumi-sys-color--surface: var(--folio-bg-base) !important;
+  --lumi-sys-color--surface-bright: var(--folio-bg-composer) !important;
+  --lumi-sys-color--on-surface: var(--folio-text-primary) !important;
+  --lumi-sys-color--on-surface-low: var(--folio-text-muted) !important;
+  --lumi-sys-color-states--hover-on-surface: var(--folio-hover-surface) !important;
+  --lumi-sys-color-states--focus-on-surface: var(--folio-hover-surface) !important;
+
+  --mat-sys-surface: var(--folio-bg-base) !important;
+  --mat-sys-on-surface: var(--folio-text-primary) !important;
+
+  --bard-color-sidenav-background-desktop: var(--folio-bg-surface) !important;
+  --bard-color-sidenav-background-mobile: var(--folio-bg-surface) !important;
+  --bard-color-footer-background: var(--folio-bg-base) !important;
+  --bard-color-response-container-flipped-background: var(--folio-bg-surface) !important;
+  --bard-color-mode-switcher-container: var(--folio-bg-surface) !important;
+  --bard-color-mode-switcher-slider: var(--folio-bg-composer) !important;
+  --bard-color-new-conversation-button: var(--folio-bg-composer) !important;
+  --bard-color-on-new-conversation-button: var(--folio-text-primary) !important;
+  --bard-color-onhover-conversation-metadata-button-v2: var(--folio-hover-surface) !important;
+
+  --lm-glow-body-base: transparent !important;
+  --lm-glow-body-mid: transparent !important;
+}
+
+/* Syntax highlighting polarity aligned with Folio's derived theme */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="light"] {
+  --bard-color-code-comment: #5f6368;
+  --bard-color-code-variables: #c5221f;
+  --bard-color-code-literal: #a84e00;
+  --bard-color-code-class: #8a5c00;
+  --bard-color-code-string: #137333;
+  --bard-color-code-quotes-and-meta: #1967d2;
+  --bard-color-code-keyword: #7627bb;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"][data-folio-theme="dark"] {
+  --bard-color-code-comment: #9aa0a6;
+  --bard-color-code-variables: #f28b82;
+  --bard-color-code-literal: #fbbc04;
+  --bard-color-code-class: #fdd663;
+  --bard-color-code-string: #81c995;
+  --bard-color-code-quotes-and-meta: #8ab4f8;
+  --bard-color-code-keyword: #c58af9;
+}
+
+/* Conditional readability filters (no stacking context when neutral) */
+html[data-folio-enabled="true"][data-folio-has-filter="true"] {
+  filter: var(--folio-filter);
+}
+
+/* Main canvas and shell surfaces */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] body,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav-container,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav-content,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] bard-sidenav-content,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] chat-app,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] chat-window {
+  background-color: var(--folio-bg-base) !important;
+  color: var(--folio-text-primary) !important;
+}
+
+/* Sidebar, menus, popovers, dialogs */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-v2,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .mat-mdc-menu-panel,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .mat-mdc-dialog-surface,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .cdk-overlay-pane .mat-mdc-card {
+  background-color: var(--folio-bg-surface) !important;
+  color: var(--folio-text-primary) !important;
+  border-color: var(--folio-border-subtle) !important;
+}
+
+/* Ask Gemini composer & input bottom fade */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 {
+  background-color: var(--folio-bg-composer) !important;
+  color: var(--folio-text-primary) !important;
+  border: 1px solid var(--folio-border-subtle) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-container.input-gradient-overlay,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-container.input-gradient,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .overlay-input-gradient {
+  background-image: linear-gradient(
+    to top,
+    var(--folio-bg-base) 58%,
+    transparent 100%
+  ) !important;
+}
+
+/* User prompt bubbles */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content .user-query-bubble-with-background,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content .query-text-container,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query-content [class*="bubble"] {
+  background-color: var(--folio-bg-user-bubble) !important;
+  color: var(--folio-text-primary) !important;
+  border-color: var(--folio-border-subtle) !important;
+}
+
+/* Primary prose & editor text */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] user-query,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] model-response,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] response-container,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown p,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown li,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown h1,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown h2,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown h3,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown h4,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown blockquote,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown td,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown th,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] rich-textarea,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] rich-textarea .ql-editor,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] rich-textarea .ql-editor p {
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown a {
+  color: var(--folio-accent-solid) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown blockquote {
+  border-inline-start-color: var(--folio-border-subtle) !important;
+  color: var(--folio-text-muted) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown hr {
+  border-color: var(--folio-border-subtle) !important;
+}
+
+/* Muted metadata & disclaimers */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] hallucination-disclaimer,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .capabilities-disclaimer,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] sources-list,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .sources-list {
+  color: var(--folio-text-muted) !important;
+}
+
+/* Code blocks & inline code */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block .code-block,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] code-block pre,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown pre {
+  background-color: var(--folio-bg-code) !important;
+  border-color: var(--folio-border-subtle) !important;
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown :not(pre) > code {
+  background-color: var(--folio-bg-code) !important;
+  color: var(--folio-text-primary) !important;
+  border: 1px solid var(--folio-border-subtle) !important;
+}
+
+/* Tables */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] table-block,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .table-block,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown table,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown th,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown td {
+  border-color: var(--folio-border-subtle) !important;
+  color: var(--folio-text-primary) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] table-block th,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .markdown thead th {
+  background-color: var(--folio-bg-surface) !important;
+}
+
+/* Scroll-to-bottom FAB surface */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] button.back-to-bottom-fab {
+  background-color: var(--folio-bg-composer) !important;
+  color: var(--folio-text-primary) !important;
+  border: 1px solid var(--folio-border-subtle) !important;
+}
+
+/* ==========================================================================
+   Typography Controls (Protects Material icon fonts and KaTeX math glyphs)
+   ========================================================================== */
+
+html[data-folio-enabled="true"] .markdown,
+html[data-folio-enabled="true"] .markdown p,
+html[data-folio-enabled="true"] .markdown li,
+html[data-folio-enabled="true"] .markdown blockquote,
+html[data-folio-enabled="true"] .markdown td,
+html[data-folio-enabled="true"] .markdown th,
+html[data-folio-enabled="true"] user-query-content,
+html[data-folio-enabled="true"] user-query-content .query-text,
+html[data-folio-enabled="true"] rich-textarea,
+html[data-folio-enabled="true"] rich-textarea .ql-editor,
+html[data-folio-enabled="true"] rich-textarea .ql-editor p {
+  font-family: var(--folio-font-family) !important;
+  font-size: var(--folio-font-size) !important;
+  font-weight: var(--folio-font-weight) !important;
+  line-height: var(--folio-line-height) !important;
+  letter-spacing: var(--folio-letter-spacing) !important;
+}
+
+html[data-folio-enabled="true"] .markdown h1,
+html[data-folio-enabled="true"] .markdown h2,
+html[data-folio-enabled="true"] .markdown h3,
+html[data-folio-enabled="true"] .markdown h4 {
+  font-family: var(--folio-font-family) !important;
+  letter-spacing: var(--folio-letter-spacing) !important;
+}
+
+html[data-folio-enabled="true"] .markdown > p,
+html[data-folio-enabled="true"] .markdown > ul,
+html[data-folio-enabled="true"] .markdown > ol,
+html[data-folio-enabled="true"] .markdown > blockquote {
+  margin-bottom: var(--folio-paragraph-gap) !important;
+}
+
+/* KaTeX math protection: keep KaTeX fonts and metrics intact, inherit readable color */
+html[data-folio-enabled="true"] .katex,
+html[data-folio-enabled="true"] .katex * {
+  font-family: KaTeX_Main, "Times New Roman", serif !important;
+  font-weight: initial;
+  letter-spacing: normal !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .katex,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .katex * {
+  color: var(--folio-text-primary) !important;
+}
+
+/* Code block & inline code typography + clean width scaling */
+html[data-folio-enabled="true"] code-block pre,
+html[data-folio-enabled="true"] code-block code,
+html[data-folio-enabled="true"] .markdown pre,
+html[data-folio-enabled="true"] .markdown pre code,
+html[data-folio-enabled="true"] .markdown :not(pre) > code {
+  font-family: var(--folio-code-font-family) !important;
+  font-size: var(--folio-code-font-size) !important;
+  letter-spacing: normal !important;
+}
+
+/* Code & table horizontal expansion aligned with chat width */
+html[data-folio-enabled="true"] user-query,
+html[data-folio-enabled="true"] response-element,
+html[data-folio-enabled="true"] thinking-overlay,
+html[data-folio-enabled="true"] model-response-disclaimers,
+html[data-folio-enabled="true"] .conversation-container,
+html[data-folio-enabled="true"] table-block table,
+html[data-folio-enabled="true"] .markdown table,
+html[data-folio-enabled="true"] .input-area-container,
+html[data-folio-enabled="true"] prompt-flow-bar {
+  max-width: var(--folio-chat-max-width) !important;
+}
+
+html[data-folio-enabled="true"] code-block,
+html[data-folio-enabled="true"] table-block,
+html[data-folio-enabled="true"] .table-block,
+html[data-folio-enabled="true"] .table-content {
+  width: 100% !important;
+  max-width: 100% !important;
+}

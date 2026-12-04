@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyRootThemeAndTypography,
+  buildFilterCss,
   deriveFullSurfacePalette,
   getContrastRatio,
   getRelativeLuminance,
   normalizeHex,
   paletteToCssVars,
 } from '../src/styles/theme';
+import { DEFAULT_SETTINGS } from '../src/types/settings';
 
 describe('full-surface color derivation engine', () => {
   it('normalizes short and unprefixed hex codes', () => {
@@ -45,5 +48,43 @@ describe('full-surface color derivation engine', () => {
     expect(getRelativeLuminance(palette.bgSurface)).toBeLessThan(
       getRelativeLuminance(palette.bgBase),
     );
+  });
+
+  it('omits filter CSS when neutral and builds filter string when active', () => {
+    expect(buildFilterCss({ brightness: 100, contrast: 100, sepia: 0, grayscale: 0 })).toBeNull();
+    expect(buildFilterCss({ brightness: 95, contrast: 105, sepia: 12, grayscale: 0 })).toBe(
+      'brightness(95%) contrast(105%) sepia(12%)',
+    );
+  });
+
+  it('applies and cleanly clears root attributes and CSS variables on toggle', () => {
+    const root = document.createElement('html');
+    const customSettings = {
+      ...DEFAULT_SETTINGS,
+      filters: { brightness: 96, contrast: 100, sepia: 10, grayscale: 0 },
+    };
+
+    applyRootThemeAndTypography(root, customSettings, {
+      bodyStack: '"Folio Inter", sans-serif',
+      codeStack: '"Folio JetBrains Mono", monospace',
+    });
+
+    expect(root.getAttribute('data-folio-enabled')).toBe('true');
+    expect(root.getAttribute('data-folio-theme')).toBe('dark');
+    expect(root.getAttribute('data-folio-has-filter')).toBe('true');
+    expect(root.style.getPropertyValue('--folio-bg-base')).toBe('#1A1917');
+    expect(root.style.getPropertyValue('--folio-font-size')).toBe('17px');
+    expect(root.style.getPropertyValue('--folio-filter')).toBe('brightness(96%) sepia(10%)');
+
+    applyRootThemeAndTypography(
+      root,
+      { ...customSettings, enabled: false },
+      { bodyStack: '"Folio Inter", sans-serif', codeStack: '"Folio JetBrains Mono", monospace' },
+    );
+
+    expect(root.hasAttribute('data-folio-enabled')).toBe(false);
+    expect(root.hasAttribute('data-folio-theme')).toBe(false);
+    expect(root.hasAttribute('data-folio-has-filter')).toBe(false);
+    expect(root.style.getPropertyValue('--folio-bg-base')).toBe('');
   });
 });
