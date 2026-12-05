@@ -292,12 +292,23 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
       placeholder: 'Installed font name (e.g. Georgia, Charter)',
       ariaLabel: 'Installed OS font name',
     });
-    input.addEventListener('change', () => {
-      ctx.commitUpdate((curr) => ({
-        ...curr,
-        activePresetId: null,
-        typography: { ...curr.typography, customOsFont: input.value.trim() },
-      }));
+    const commitOsFont = () => {
+      ctx.commitUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          typography: { ...curr.typography, customOsFont: input.value.trim() },
+        }),
+        { skipPanelRender: true },
+      );
+    };
+    input.addEventListener('change', commitOsFont);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitOsFont();
+        ctx.setNotice('ok', `System font set: ${input.value.trim() || 'Default bundled'}`);
+      }
     });
     sourceDetail = el(
       'div',
@@ -321,26 +332,33 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
           return;
         }
         const format = extMatch[1].toLowerCase() as UploadedFontRecord['format'];
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(new Error('Could not read the selected font file.'));
-          reader.readAsDataURL(file);
-        });
-        const id = `font-${Date.now().toString(36)}`;
-        const name = file.name.replace(/\.(woff2|ttf|otf)$/i, '').slice(0, 48);
-        await ctx.saveUploadedFont({ id, name, dataUrl, format, createdAt: Date.now() });
-        ctx.commitUpdate((curr) => ({
-          ...curr,
-          activePresetId: null,
-          typography: {
-            ...curr.typography,
-            fontSource: 'uploaded',
-            uploadedFontId: id,
-            fontName: name,
-          },
-        }));
-        ctx.setNotice('ok', `Font loaded: ${name}`);
+        try {
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error('Could not read the selected font file.'));
+            reader.readAsDataURL(file);
+          });
+          const id = `font-${Date.now().toString(36)}`;
+          const name = file.name.replace(/\.(woff2|ttf|otf)$/i, '').slice(0, 48);
+          await ctx.saveUploadedFont({ id, name, dataUrl, format, createdAt: Date.now() });
+          ctx.commitUpdate((curr) => ({
+            ...curr,
+            activePresetId: null,
+            typography: {
+              ...curr.typography,
+              fontSource: 'uploaded',
+              uploadedFontId: id,
+              fontName: name,
+            },
+          }));
+          ctx.setNotice('ok', `Font loaded: ${name}`);
+        } catch (err: unknown) {
+          ctx.setNotice(
+            'error',
+            err instanceof Error ? err.message : 'Failed to load font file.',
+          );
+        }
       },
     });
 
@@ -394,12 +412,23 @@ export function renderTypeTab(ctx: UiTabContext): HTMLElement {
       placeholder: 'Google Font name (e.g. IBM Plex Sans)',
       ariaLabel: 'Google Font family name',
     });
-    input.addEventListener('change', () => {
-      ctx.commitUpdate((curr) => ({
-        ...curr,
-        activePresetId: null,
-        typography: { ...curr.typography, googleFontName: input.value.trim() },
-      }));
+    const commitGoogleFont = () => {
+      ctx.commitUpdate(
+        (curr) => ({
+          ...curr,
+          activePresetId: null,
+          typography: { ...curr.typography, googleFontName: input.value.trim() },
+        }),
+        { skipPanelRender: true },
+      );
+    };
+    input.addEventListener('change', commitGoogleFont);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitGoogleFont();
+        ctx.setNotice('ok', `Google Font set: ${input.value.trim() || 'Default bundled'}`);
+      }
     });
     sourceDetail = el(
       'div',

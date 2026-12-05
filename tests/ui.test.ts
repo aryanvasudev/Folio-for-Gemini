@@ -96,6 +96,39 @@ describe('shared Popup and Side Panel UI', () => {
     const storedAfterClean = await folioSettingsStorage.getValue();
     expect(storedAfterClean.declutter.hiddenSidebarItems.gems).toBe(true);
 
+    // Google Font input commits on Enter without tearing down the panel
+    const typeTab = tabs.find((t) => t.textContent === 'Type') as HTMLButtonElement;
+    typeTab.click();
+    const googleBtn = [...container.querySelectorAll('.ui-seg-btn')].find(
+      (b) => b.textContent === 'Google',
+    ) as HTMLButtonElement;
+    googleBtn.click();
+    const googleInput = container.querySelector('input[aria-label="Google Font family name"]') as HTMLInputElement;
+    googleInput.value = 'Merriweather';
+    googleInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect((await folioSettingsStorage.getValue()).typography.googleFontName).toBe('Merriweather');
+
     unmount();
+  });
+
+  it('syncs popup preset dropdown to Custom on slider change and flushes debounced writes on unmount', async () => {
+    const container = document.getElementById('app')!;
+    const unmount = await mountFolioUi(container, { mode: 'popup' });
+
+    const presetSelect = container.querySelector('#popup-preset-select') as HTMLSelectElement;
+    expect(presetSelect.value).toBe('builtin:warm-charcoal');
+
+    const sizeSlider = container.querySelector('#popup-font-size') as HTMLInputElement;
+    sizeSlider.value = '21';
+    sizeSlider.dispatchEvent(new Event('input'));
+
+    // Unmount before 180ms debounce expires — pending change should flush to storage
+    unmount();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const stored = await folioSettingsStorage.getValue();
+    expect(stored.typography.fontSizePx).toBe(21);
+    expect(stored.activePresetId).toBeNull();
+    expect(presetSelect.value).toBe('');
   });
 });

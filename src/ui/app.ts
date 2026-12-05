@@ -62,10 +62,7 @@ function resolveSpecimenFontFamily(
   if (fontSource === 'google' && googleFontName.trim()) {
     return `"${googleFontName.trim()}", var(--font-sans)`;
   }
-  if (fontSource === 'bundled') {
-    return `"Folio Specimen ${fontName}", var(--font-sans)`;
-  }
-  return 'var(--font-sans)';
+  return `"Folio Specimen ${fontName}", var(--font-sans)`;
 }
 
 function getWcagRating(ratio: number): string {
@@ -181,10 +178,12 @@ export async function mountFolioUi(
   let editingPresetId: string | null = null;
   let resetConfirmArmed = false;
   let writeTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingSettingsWrite: FolioSettings | null = null;
   let noticeTimer: ReturnType<typeof setTimeout> | null = null;
   let previewRafId: number | null = null;
   let pendingFrameCallback: (() => void) | null = null;
-  let isLocalPendingWrite = false;
+  let pendingWriteCount = 0;
+  let popupPresetSelect: HTMLSelectElement | null = null;
 
   const syncSpecimen = () => {
     const match =
@@ -193,6 +192,30 @@ export async function mountFolioUi(
         : null;
     syncUploadedFontFace(document, match);
     specimen.update(settings, uploadedFonts);
+    if (popupPresetSelect) {
+      popupPresetSelect.value = settings.activePresetId ?? '';
+    }
+  };
+
+  const writeSettingsNow = (next: FolioSettings) => {
+    pendingWriteCount += 1;
+    void folioSettingsStorage
+      .setValue(migrateAndSanitizeSettings(next))
+      .finally(() => {
+        pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+      });
+  };
+
+  const flushPendingWrite = () => {
+    if (writeTimer !== null) {
+      clearTimeout(writeTimer);
+      writeTimer = null;
+    }
+    if (pendingSettingsWrite) {
+      const next = pendingSettingsWrite;
+      pendingSettingsWrite = null;
+      writeSettingsNow(next);
+    }
   };
 
   const scheduleStorageWrite = (next: FolioSettings, immediate: boolean) => {
@@ -200,21 +223,19 @@ export async function mountFolioUi(
       clearTimeout(writeTimer);
       writeTimer = null;
     }
-    const flush = async () => {
-      isLocalPendingWrite = true;
-      try {
-        await folioSettingsStorage.setValue(migrateAndSanitizeSettings(next));
-      } finally {
-        isLocalPendingWrite = false;
-      }
-    };
     if (immediate) {
-      void flush();
+      pendingSettingsWrite = null;
+      writeSettingsNow(next);
     } else {
       // Debounce rapid slider drags to stay within chrome.storage.sync write rate limits
+      pendingSettingsWrite = next;
       writeTimer = setTimeout(() => {
         writeTimer = null;
-        void flush();
+        const latest = pendingSettingsWrite;
+        pendingSettingsWrite = null;
+        if (latest) {
+          writeSettingsNow(latest);
+        }
       }, 180);
     }
   };
@@ -270,6 +291,9 @@ export async function mountFolioUi(
     },
     previewUpdate: (mutator, onFrame) => {
       settings = migrateAndSanitizeSettings(mutator(settings));
+      if (popupPresetSelect) {
+        popupPresetSelect.value = settings.activePresetId ?? '';
+      }
       requestPreviewFrame(onFrame);
       scheduleStorageWrite(settings, false);
     },
@@ -417,31 +441,34 @@ export async function mountFolioUi(
         }),
       );
 
+      const presetSelect = createSelect({
+        id: 'popup-preset-select',
+        ariaLabel: 'Active preset',
+        options: [
+          {
+            value: '',
+            label: 'Custom (unsaved)',
+            selected: settings.activePresetId === null,
+          },
+          ...allPresets.map((p) => ({
+            value: p.id,
+            label: p.name,
+            selected: settings.activePresetId === p.id,
+          })),
+        ],
+        onChange: (value) => {
+          if (!value) return;
+          tabContext.commitUpdate((curr) => applyPresetById(curr, value));
+        },
+      });
+      popupPresetSelect = presetSelect.select;
+
       popupPanel.replaceChildren(
         el(
           'div',
           { class: 'ui-popup-preset' },
           el('label', { class: 'ui-label', for: 'popup-preset-select' }, 'Preset'),
-          createSelect({
-            id: 'popup-preset-select',
-            ariaLabel: 'Active preset',
-            options: [
-              {
-                value: '',
-                label: 'Custom (unsaved)',
-                selected: settings.activePresetId === null,
-              },
-              ...allPresets.map((p) => ({
-                value: p.id,
-                label: p.name,
-                selected: settings.activePresetId === p.id,
-              })),
-            ],
-            onChange: (value) => {
-              if (!value) return;
-              tabContext.commitUpdate((curr) => applyPresetById(curr, value));
-            },
-          }).wrap,
+          presetSelect.wrap,
         ),
         quickGroup,
       );
@@ -583,8 +610,16 @@ export async function mountFolioUi(
   renderActiveView();
   container.replaceChildren(shell);
 
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingWrite();
+    }
+  };
+  window.addEventListener('pagehide', flushPendingWrite);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
   const unwatchSettings = folioSettingsStorage.watch((next) => {
-    if (isLocalPendingWrite || writeTimer !== null) return;
+    if (pendingWriteCount > 0 || writeTimer !== null) return;
     settings = migrateAndSanitizeSettings(next ?? DEFAULT_SETTINGS);
     masterSwitch.setChecked(settings.enabled);
     syncSpecimen();
@@ -598,7 +633,9 @@ export async function mountFolioUi(
   });
 
   return () => {
-    if (writeTimer !== null) clearTimeout(writeTimer);
+    flushPendingWrite();
+    window.removeEventListener('pagehide', flushPendingWrite);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     if (noticeTimer !== null) clearTimeout(noticeTimer);
     if (previewRafId !== null && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(previewRafId);

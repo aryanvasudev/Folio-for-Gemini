@@ -390,11 +390,19 @@ export function createColorField(opts: {
     opts.onCommit(hex);
   });
 
-  hexInput.addEventListener('change', () => {
+  const commitHexInput = () => {
     const hex = opts.normalize(hexInput.value, opts.value);
     hexInput.value = hex;
     picker.value = hex;
     opts.onCommit(hex);
+  };
+
+  hexInput.addEventListener('change', commitHexInput);
+  hexInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitHexInput();
+    }
   });
 
   return el(
