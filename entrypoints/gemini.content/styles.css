@@ -39,6 +39,9 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --lumi-sys-color--on-surface-low: var(--folio-text-muted) !important;
   --lumi-sys-color--primary: var(--folio-primary-bg) !important;
   --lumi-sys-color--on-primary: var(--folio-primary-fg) !important;
+  --lumi-sys-color-acc-color--accent: var(--folio-primary-bg) !important;
+  --lumi-sys-color-acc-color--accent-container: var(--folio-accent-subtle) !important;
+  --lumi-sys-color--surface-accent: var(--folio-primary-bg) !important;
   --lumi-sys-color--code-background: var(--folio-bg-code) !important;
   --lumi-sys-color--code-primary-text: var(--folio-text-primary) !important;
   --lumi-sys-color-states--hover-on-surface: var(--folio-hover-surface) !important;
@@ -96,6 +99,7 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --bard-color-on-new-conversation-button: var(--folio-text-primary) !important;
   --bard-color-onhover-conversation-metadata-button-v2: var(--folio-hover-surface) !important;
   --bard-color-custom-primary-container: var(--folio-bg-composer) !important;
+  --bard-color-lightbox-send-button-active: var(--folio-primary-bg) !important;
   --bard-color-form-field-placeholder: var(--folio-text-muted) !important;
   --bard-color-surface-dim-tmp: var(--folio-bg-base) !important;
   --bard-color-lm-glow-bloom: transparent !important;
@@ -203,32 +207,58 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 g
   color: var(--folio-text-primary) !important;
 }
 
-/* Send / Stop button in composer — follow the active theme with crisp icon contrast */
+/* Send / Stop button in composer — Gemini hosts .send-button on <gem-icon-button> wrapping <button> */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container gem-icon-button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon-button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled),
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:not([disabled]):not([aria-disabled="true"]):not(.disabled),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Stop"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container:not(.disabled) button[aria-label*="Send"]:not([disabled]):not([aria-disabled="true"]):not(.disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container:not(.disabled) button[aria-label*="Stop"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) {
+  --send-button-accent: var(--folio-primary-bg) !important;
+  --mat-icon-button-icon-color: var(--folio-primary-fg) !important;
+  --mat-icon-button-state-layer-color: var(--folio-primary-fg) !important;
   background-color: var(--folio-primary-bg) !important;
   background-image: none !important;
   color: var(--folio-primary-fg) !important;
 }
 
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Stop"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg) {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container gem-icon-button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled) button {
+  background-color: transparent !important;
+  background-image: none !important;
   color: var(--folio-primary-fg) !important;
 }
 
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon-button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(button, mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container:not(.disabled) button[aria-label*="Send"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container:not(.disabled) button[aria-label*="Stop"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg) {
+  color: var(--folio-primary-fg) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container gem-icon-button.send-button:is([disabled], [aria-disabled="true"], .disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon-button.send-button:is([disabled], [aria-disabled="true"], .disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled gem-icon-button.send-button,
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:is([disabled], [aria-disabled="true"], .disabled),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:is([disabled], [aria-disabled="true"], .disabled),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled button.send-button {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container button[aria-label*="Send"]:is([disabled], [aria-disabled="true"], .disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled button {
+  --send-button-accent: var(--folio-hover-surface) !important;
+  --mat-icon-button-icon-color: var(--folio-text-muted) !important;
   background-color: var(--folio-hover-surface) !important;
   background-image: none !important;
   color: var(--folio-text-muted) !important;
 }
 
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled gem-icon-button.send-button button,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon-button.send-button:is([disabled], [aria-disabled="true"], .disabled) button {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--folio-text-muted) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon-button.send-button:is([disabled], [aria-disabled="true"], .disabled) :is(button, mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled gem-icon-button.send-button :is(button, mat-icon, gem-icon, svg),
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:is([disabled], [aria-disabled="true"], .disabled) :is(mat-icon, gem-icon, svg),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:is([disabled], [aria-disabled="true"], .disabled) :is(mat-icon, gem-icon, svg),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled button.send-button :is(mat-icon, gem-icon, svg) {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container button[aria-label*="Send"]:is([disabled], [aria-disabled="true"], .disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled button :is(mat-icon, gem-icon, svg) {
   color: var(--folio-text-muted) !important;
 }
 
