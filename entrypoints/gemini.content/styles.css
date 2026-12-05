@@ -55,6 +55,10 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --mat-sys-on-surface: var(--folio-text-primary) !important;
   --mat-sys-primary: var(--folio-primary-bg) !important;
   --mat-sys-on-primary: var(--folio-primary-fg) !important;
+  --mat-filled-button-container-color: var(--folio-primary-bg) !important;
+  --mat-filled-button-label-text-color: var(--folio-primary-fg) !important;
+  --mdc-filled-button-container-color: var(--folio-primary-bg) !important;
+  --mdc-filled-button-label-text-color: var(--folio-primary-fg) !important;
   --mat-sidenav-container-background-color: var(--folio-bg-surface) !important;
   --mat-sidenav-content-background-color: var(--folio-bg-base) !important;
   --mat-sidenav-container-text-color: var(--folio-text-primary) !important;
@@ -168,15 +172,21 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] .cdk-overlay-pa
 }
 
 /* Ensure sidebar labels, icons, and selected conversation pills stay legible */
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav a,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav button,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav span,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav mat-icon,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content a,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content button,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content span,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content mat-icon {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav a:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav button:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav span:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav mat-icon:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content a:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content button:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content span:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content mat-icon:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *) {
   color: var(--folio-text-primary) !important;
+}
+
+/* Primary filled Material buttons (e.g. Sign in) keep contrasting foreground on --folio-primary-bg */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] :is(.mat-mdc-unelevated-button, .mdc-button--unelevated):not([disabled]):not([aria-disabled="true"]),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] :is(.mat-mdc-unelevated-button, .mdc-button--unelevated):not([disabled]):not([aria-disabled="true"]) :is(span, .mdc-button__label, mat-icon, gem-icon) {
+  color: var(--folio-primary-fg) !important;
 }
 
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav .selected,
