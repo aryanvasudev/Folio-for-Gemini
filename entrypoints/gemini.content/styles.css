@@ -26,7 +26,8 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --gem-sys-color--outline-variant: var(--folio-border-subtle) !important;
   --gem-sys-color--secondary-container: var(--folio-accent-subtle) !important;
   --gem-sys-color--on-secondary-container: var(--folio-text-primary) !important;
-  --gem-sys-color--primary: var(--folio-accent-solid) !important;
+  --gem-sys-color--primary: var(--folio-primary-bg) !important;
+  --gem-sys-color--on-primary: var(--folio-primary-fg) !important;
 
   /* Luminous Sys Color Tokens */
   --lumi-sys-color--surface: var(--folio-bg-base) !important;
@@ -36,6 +37,8 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --lumi-sys-color--on-surface: var(--folio-text-primary) !important;
   --lumi-sys-color--on-surface-variant: var(--folio-text-muted) !important;
   --lumi-sys-color--on-surface-low: var(--folio-text-muted) !important;
+  --lumi-sys-color--primary: var(--folio-primary-bg) !important;
+  --lumi-sys-color--on-primary: var(--folio-primary-fg) !important;
   --lumi-sys-color--code-background: var(--folio-bg-code) !important;
   --lumi-sys-color--code-primary-text: var(--folio-text-primary) !important;
   --lumi-sys-color-states--hover-on-surface: var(--folio-hover-surface) !important;
@@ -47,6 +50,8 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --mat-app-text-color: var(--folio-text-primary) !important;
   --mat-sys-surface: var(--folio-bg-base) !important;
   --mat-sys-on-surface: var(--folio-text-primary) !important;
+  --mat-sys-primary: var(--folio-primary-bg) !important;
+  --mat-sys-on-primary: var(--folio-primary-fg) !important;
   --mat-sidenav-container-background-color: var(--folio-bg-surface) !important;
   --mat-sidenav-content-background-color: var(--folio-bg-base) !important;
   --mat-sidenav-container-text-color: var(--folio-text-primary) !important;
@@ -196,6 +201,35 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 s
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 mat-icon,
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 gem-icon {
   color: var(--folio-text-primary) !important;
+}
+
+/* Send / Stop button in composer — follow the active theme with crisp icon contrast */
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:not([disabled]):not([aria-disabled="true"]):not(.disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Stop"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) {
+  background-color: var(--folio-primary-bg) !important;
+  background-image: none !important;
+  color: var(--folio-primary-fg) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Stop"]:not([disabled]):not([aria-disabled="true"]):not(.disabled) :is(mat-icon, gem-icon, svg) {
+  color: var(--folio-primary-fg) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:is([disabled], [aria-disabled="true"], .disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:is([disabled], [aria-disabled="true"], .disabled),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled button.send-button {
+  background-color: var(--folio-hover-surface) !important;
+  background-image: none !important;
+  color: var(--folio-text-muted) !important;
+}
+
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button.send-button:is([disabled], [aria-disabled="true"], .disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 button[aria-label*="Send"]:is([disabled], [aria-disabled="true"], .disabled) :is(mat-icon, gem-icon, svg),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] input-area-v2 .send-button-container.disabled button.send-button :is(mat-icon, gem-icon, svg) {
+  color: var(--folio-text-muted) !important;
 }
 
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] rich-textarea .ql-editor.ql-blank::before {
@@ -354,7 +388,9 @@ html[data-folio-enabled="true"] .markdown :where(
 html[data-folio-enabled="true"] .markdown h1,
 html[data-folio-enabled="true"] .markdown h2,
 html[data-folio-enabled="true"] .markdown h3,
-html[data-folio-enabled="true"] .markdown h4 {
+html[data-folio-enabled="true"] .markdown h4,
+html[data-folio-enabled="true"] .markdown h5,
+html[data-folio-enabled="true"] .markdown h6 {
   font-family: var(--folio-font-family) !important;
   font-variation-settings: normal !important;
   letter-spacing: var(--folio-letter-spacing) !important;
@@ -389,10 +425,13 @@ html[data-folio-enabled="true"] .markdown > blockquote {
 }
 
 /* KaTeX math protection: keep KaTeX fonts and metrics intact, inherit readable color */
+html[data-folio-enabled="true"] .katex {
+  font-family: KaTeX_Main, "Times New Roman", serif !important;
+  font-weight: normal;
+}
+
 html[data-folio-enabled="true"] .katex,
 html[data-folio-enabled="true"] .katex * {
-  font-family: KaTeX_Main, "Times New Roman", serif !important;
-  font-weight: initial;
   letter-spacing: normal !important;
 }
 

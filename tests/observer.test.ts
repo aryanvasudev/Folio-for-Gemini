@@ -110,6 +110,10 @@ describe('Phase 3 decluttering and layout observer', () => {
         </gem-button>
       </bard-mode-switcher>
       <a href="https://one.google.com/ai-upgrade">Upgrade to AI Ultra</a>
+      <conversations-list data-test-id="all-conversations">
+        <a href="/app/abc123">Upgrade to TypeScript 5</a>
+        <button>AI Pro vs Plus</button>
+      </conversations-list>
       <model-response>
         <div class="markdown">
           <a href="/upgrade">Upgrade guide mentioned in chat</a>
@@ -123,6 +127,12 @@ describe('Phase 3 decluttering and layout observer', () => {
     expect(document.querySelector('a[href*="one.google.com"]')?.getAttribute('data-folio-hidden')).toBe('true');
     expect(
       document.querySelector('gem-button[data-test-id="bard-mode-menu-button"]')?.hasAttribute('data-folio-hidden'),
+    ).toBe(false);
+    expect(
+      document.querySelector('conversations-list a')?.hasAttribute('data-folio-hidden'),
+    ).toBe(false);
+    expect(
+      document.querySelector('conversations-list button')?.hasAttribute('data-folio-hidden'),
     ).toBe(false);
     expect(
       document.querySelector('model-response a')?.hasAttribute('data-folio-hidden'),

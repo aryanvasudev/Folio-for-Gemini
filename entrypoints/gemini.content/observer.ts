@@ -130,8 +130,12 @@ function isProtectedModelSwitcher(el: Element): boolean {
   );
 }
 
-function isInsideMessageContent(el: Element): boolean {
-  return Boolean(el.closest('user-query, model-response, message-content, .markdown'));
+function isProtectedConversationOrComposer(el: Element): boolean {
+  return Boolean(
+    el.closest(
+      'user-query, model-response, message-content, .markdown, conversations-list, input-area-v2, rich-textarea',
+    ),
+  );
 }
 
 export function applyUpgradeDeclutter(doc: Document, settings: FolioSettings): void {
@@ -154,7 +158,7 @@ export function applyUpgradeDeclutter(doc: Document, settings: FolioSettings): v
   });
 
   doc.querySelectorAll('a, button, [role="button"], gem-button').forEach((el) => {
-    if (isInsideMessageContent(el) || isProtectedModelSwitcher(el)) return;
+    if (isProtectedConversationOrComposer(el) || isProtectedModelSwitcher(el)) return;
 
     const href = (el.getAttribute('href') ?? '').toLowerCase();
     const aria = normalizeText(el.getAttribute('aria-label'));

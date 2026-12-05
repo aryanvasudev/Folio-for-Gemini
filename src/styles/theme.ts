@@ -20,6 +20,8 @@ export interface DerivedPalette {
   iconColor: string;
   accentSubtle: string;
   accentSolid: string;
+  primaryBg: string;
+  primaryFg: string;
   hoverSurface: string;
 }
 
@@ -117,6 +119,8 @@ export function deriveFullSurfacePalette(backgroundColor: string, textColor: str
   const accentBase = isLightTheme ? '#1D4ED8' : '#8AB4F8';
   const accentSubtle = mixHex(bgBase, accentBase, isLightTheme ? 0.13 : 0.2);
   const accentSolid = mixHex(accentBase, textPrimary, isLightTheme ? 0.08 : 0.15);
+  const primaryBg = mixHex(textPrimary, bgBase, isLightTheme ? 0.06 : 0.08);
+  const primaryFg = bgBase;
   const hoverSurface = hexToRgba(textPrimary, isLightTheme ? 0.06 : 0.08);
 
   return {
@@ -133,6 +137,8 @@ export function deriveFullSurfacePalette(backgroundColor: string, textColor: str
     iconColor,
     accentSubtle,
     accentSolid,
+    primaryBg,
+    primaryFg,
     hoverSurface,
   };
 }
@@ -150,6 +156,8 @@ export function paletteToCssVars(palette: DerivedPalette): Record<string, string
     '--folio-icon-color': palette.iconColor,
     '--folio-accent-subtle': palette.accentSubtle,
     '--folio-accent-solid': palette.accentSolid,
+    '--folio-primary-bg': palette.primaryBg,
+    '--folio-primary-fg': palette.primaryFg,
     '--folio-hover-surface': palette.hoverSurface,
     '--folio-color-scheme': palette.isLightTheme ? 'light' : 'dark',
   };
@@ -180,6 +188,8 @@ const PALETTE_CSS_VARS = [
   '--folio-icon-color',
   '--folio-accent-subtle',
   '--folio-accent-solid',
+  '--folio-primary-bg',
+  '--folio-primary-fg',
   '--folio-hover-surface',
   '--folio-color-scheme',
 ] as const;

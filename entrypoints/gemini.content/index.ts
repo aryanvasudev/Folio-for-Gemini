@@ -46,6 +46,7 @@ function writeBootCache(settings: FolioSettings): void {
       colors: settings.colors,
       filters: settings.filters,
       layout: settings.layout,
+      declutter: settings.declutter,
     };
     window.localStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(minimal));
   } catch {

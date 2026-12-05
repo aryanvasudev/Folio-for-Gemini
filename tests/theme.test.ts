@@ -36,12 +36,15 @@ describe('full-surface color derivation engine', () => {
     const vars = paletteToCssVars(palette);
     expect(vars['--folio-bg-base']).toBe('#1A1917');
     expect(vars['--folio-text-primary']).toBe('#E6DFD3');
+    expect(vars['--folio-primary-fg']).toBe('#1A1917');
+    expect(getContrastRatio(palette.primaryBg, palette.primaryFg)).toBeGreaterThan(8);
   });
 
   it('derives light surfaces coherently for Paper Sepia', () => {
     const palette = deriveFullSurfacePalette('#F3ECE0', '#2B241B');
     expect(palette.isLightTheme).toBe(true);
     expect(palette.contrastRatio).toBeGreaterThan(9);
+    expect(getContrastRatio(palette.primaryBg, palette.primaryFg)).toBeGreaterThan(8);
     expect(getRelativeLuminance(palette.bgComposer)).toBeGreaterThan(
       getRelativeLuminance(palette.bgBase),
     );
