@@ -52,7 +52,16 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] body {
   --mat-app-background-color: var(--folio-bg-base) !important;
   --mat-app-text-color: var(--folio-text-primary) !important;
   --mat-sys-surface: var(--folio-bg-base) !important;
+  --mat-sys-surface-container: var(--folio-bg-surface) !important;
+  --mat-sys-surface-container-low: var(--folio-bg-surface) !important;
+  --mat-sys-surface-container-high: var(--folio-bg-composer) !important;
+  --mat-sys-surface-container-highest: var(--folio-bg-user-bubble) !important;
   --mat-sys-on-surface: var(--folio-text-primary) !important;
+  --mat-sys-on-surface-variant: var(--folio-text-muted) !important;
+  --mat-sys-outline: var(--folio-border-subtle) !important;
+  --mat-sys-outline-variant: var(--folio-border-subtle) !important;
+  --mat-sys-secondary-container: var(--folio-accent-subtle) !important;
+  --mat-sys-on-secondary-container: var(--folio-text-primary) !important;
   --mat-sys-primary: var(--folio-primary-bg) !important;
   --mat-sys-on-primary: var(--folio-primary-fg) !important;
   --mat-filled-button-container-color: var(--folio-primary-bg) !important;
