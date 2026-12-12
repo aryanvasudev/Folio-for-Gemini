@@ -44,9 +44,10 @@ Requires [Node.js](https://nodejs.org/) (v18+) and `npm`.
    npm run build
    ```
 
-2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `.output/chrome-mv3` folder.
+2. **Chromium (Chrome / Edge / Brave / Arc):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `.output/chrome-mv3` folder.
+   **Firefox:** Run `npm run build:firefox` and load `.output/firefox-mv2/manifest.json` temporarily via `about:debugging#/runtime/this-firefox` (or install a packaged `.zip` release).
 
 ## Usage & Privacy
 
-- Click the Folio toolbar icon for quick adjustments or to open the full Side Panel, and press `Alt+Shift+F` anytime to toggle Folio on/off.
-- Folio runs only on `https://gemini.google.com/*` and uses only the `storage` permission to save preferences and locally uploaded fonts (external requests occur only if you choose a Google Font).
+- Click the Folio toolbar icon for quick adjustments or to open the full Side Panel / Firefox Sidebar, and press `Alt+Shift+F` anytime to toggle Folio on/off.
+- Folio runs only on `https://gemini.google.com/*` and uses only `storage` (to save preferences and locally uploaded fonts) and `alarms` (to check `api.github.com` at most once every 12 hours for new sideloaded GitHub releases; store-managed builds skip this check). External requests occur only for those release checks and if you choose a Google Font.

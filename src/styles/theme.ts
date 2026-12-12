@@ -208,28 +208,52 @@ const FOLIO_CSS_VARS = [
   '--folio-filter',
 ] as const;
 
+function setAttrIfChanged(el: HTMLElement, name: string, value: string): void {
+  if (el.getAttribute(name) !== value) {
+    el.setAttribute(name, value);
+  }
+}
+
+function removeAttrIfPresent(el: HTMLElement, name: string): void {
+  if (el.hasAttribute(name)) {
+    el.removeAttribute(name);
+  }
+}
+
+function setPropIfChanged(style: CSSStyleDeclaration, prop: string, value: string): void {
+  if (style.getPropertyValue(prop) !== value) {
+    style.setProperty(prop, value);
+  }
+}
+
+function removePropIfPresent(style: CSSStyleDeclaration, prop: string): void {
+  if (style.getPropertyValue(prop) !== '') {
+    style.removeProperty(prop);
+  }
+}
+
 export function applyRootThemeAndTypography(
   root: HTMLElement,
   settings: FolioSettings,
   resolvedFonts: { bodyStack: string; codeStack: string },
 ): void {
   if (!settings.enabled) {
-    root.removeAttribute('data-folio-enabled');
-    root.removeAttribute('data-folio-theme');
-    root.removeAttribute('data-folio-custom-colors');
-    root.removeAttribute('data-folio-has-filter');
-    root.removeAttribute('data-folio-scroll-corner');
-    root.removeAttribute('data-folio-compact-pills');
-    root.removeAttribute('data-folio-hide-disclaimer');
-    root.removeAttribute('data-folio-hide-new-chat-cards');
-    root.removeAttribute('data-folio-hover-actions');
+    removeAttrIfPresent(root, 'data-folio-enabled');
+    removeAttrIfPresent(root, 'data-folio-theme');
+    removeAttrIfPresent(root, 'data-folio-custom-colors');
+    removeAttrIfPresent(root, 'data-folio-has-filter');
+    removeAttrIfPresent(root, 'data-folio-scroll-corner');
+    removeAttrIfPresent(root, 'data-folio-compact-pills');
+    removeAttrIfPresent(root, 'data-folio-hide-disclaimer');
+    removeAttrIfPresent(root, 'data-folio-hide-new-chat-cards');
+    removeAttrIfPresent(root, 'data-folio-hover-actions');
     for (const prop of FOLIO_CSS_VARS) {
-      root.style.removeProperty(prop);
+      removePropIfPresent(root.style, prop);
     }
     return;
   }
 
-  root.setAttribute('data-folio-enabled', 'true');
+  setAttrIfChanged(root, 'data-folio-enabled', 'true');
 
   if (settings.colors.useCustomColors) {
     const palette = deriveFullSurfacePalette(
@@ -237,34 +261,34 @@ export function applyRootThemeAndTypography(
       settings.colors.textColor,
     );
     const vars = paletteToCssVars(palette);
-    root.setAttribute('data-folio-custom-colors', 'true');
-    root.setAttribute('data-folio-theme', palette.isLightTheme ? 'light' : 'dark');
+    setAttrIfChanged(root, 'data-folio-custom-colors', 'true');
+    setAttrIfChanged(root, 'data-folio-theme', palette.isLightTheme ? 'light' : 'dark');
     for (const [key, value] of Object.entries(vars)) {
-      root.style.setProperty(key, value);
+      setPropIfChanged(root.style, key, value);
     }
   } else {
-    root.setAttribute('data-folio-custom-colors', 'false');
-    root.removeAttribute('data-folio-theme');
+    setAttrIfChanged(root, 'data-folio-custom-colors', 'false');
+    removeAttrIfPresent(root, 'data-folio-theme');
     for (const key of PALETTE_CSS_VARS) {
-      root.style.removeProperty(key);
+      removePropIfPresent(root.style, key);
     }
   }
 
-  root.style.setProperty('--folio-font-family', resolvedFonts.bodyStack);
-  root.style.setProperty('--folio-font-size', `${settings.typography.fontSizePx}px`);
-  root.style.setProperty('--folio-font-weight', `${settings.typography.fontWeight}`);
-  root.style.setProperty('--folio-line-height', `${settings.typography.lineHeight}`);
-  root.style.setProperty('--folio-letter-spacing', `${settings.typography.letterSpacingEm}em`);
-  root.style.setProperty('--folio-paragraph-gap', `${settings.typography.paragraphGapEm}em`);
-  root.style.setProperty('--folio-code-font-family', resolvedFonts.codeStack);
-  root.style.setProperty('--folio-code-font-size', `${settings.typography.codeFontSizePx}px`);
-  root.style.setProperty('--folio-chat-max-width', `${settings.layout.chatMaxWidthPercent}%`);
+  setPropIfChanged(root.style, '--folio-font-family', resolvedFonts.bodyStack);
+  setPropIfChanged(root.style, '--folio-font-size', `${settings.typography.fontSizePx}px`);
+  setPropIfChanged(root.style, '--folio-font-weight', `${settings.typography.fontWeight}`);
+  setPropIfChanged(root.style, '--folio-line-height', `${settings.typography.lineHeight}`);
+  setPropIfChanged(root.style, '--folio-letter-spacing', `${settings.typography.letterSpacingEm}em`);
+  setPropIfChanged(root.style, '--folio-paragraph-gap', `${settings.typography.paragraphGapEm}em`);
+  setPropIfChanged(root.style, '--folio-code-font-family', resolvedFonts.codeStack);
+  setPropIfChanged(root.style, '--folio-code-font-size', `${settings.typography.codeFontSizePx}px`);
+  setPropIfChanged(root.style, '--folio-chat-max-width', `${settings.layout.chatMaxWidthPercent}%`);
 
   const setToggleAttr = (name: string, active: boolean) => {
     if (active) {
-      root.setAttribute(name, 'true');
+      setAttrIfChanged(root, name, 'true');
     } else {
-      root.removeAttribute(name);
+      removeAttrIfPresent(root, name);
     }
   };
 
@@ -276,10 +300,10 @@ export function applyRootThemeAndTypography(
 
   const filterCss = buildFilterCss(settings.filters);
   if (filterCss) {
-    root.setAttribute('data-folio-has-filter', 'true');
-    root.style.setProperty('--folio-filter', filterCss);
+    setAttrIfChanged(root, 'data-folio-has-filter', 'true');
+    setPropIfChanged(root.style, '--folio-filter', filterCss);
   } else {
-    root.removeAttribute('data-folio-has-filter');
-    root.style.removeProperty('--folio-filter');
+    removeAttrIfPresent(root, 'data-folio-has-filter');
+    removePropIfPresent(root.style, '--folio-filter');
   }
 }

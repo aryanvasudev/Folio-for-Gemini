@@ -183,12 +183,12 @@ html[data-folio-enabled="true"][data-folio-custom-colors="true"] .cdk-overlay-pa
 /* Ensure sidebar labels, icons, and selected conversation pills stay legible */
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav a:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav button:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav span:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav mat-icon:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *),
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav span,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] mat-sidenav mat-icon,
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content a:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content button:not(.mat-mdc-unelevated-button):not(.mdc-button--unelevated),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content span:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *),
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content mat-icon:not(.mat-mdc-unelevated-button *):not(.mdc-button--unelevated *) {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content span,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] side-navigation-content mat-icon {
   color: var(--folio-text-primary) !important;
 }
 
@@ -402,29 +402,7 @@ html[data-folio-enabled="true"] .markdown :where(
   blockquote,
   td,
   th,
-  [data-path-to-node]:not(h1, h2, h3, h4, h5, h6),
-  span:not(
-    .katex,
-    .katex *,
-    .math-inline,
-    .math-inline *,
-    .math-block,
-    .math-block *,
-    code,
-    code *,
-    pre,
-    pre *,
-    strong,
-    strong *,
-    b,
-    b *,
-    h1, h1 *,
-    h2, h2 *,
-    h3, h3 *,
-    h4, h4 *,
-    h5, h5 *,
-    h6, h6 *
-  )
+  [data-path-to-node]:not(h1, h2, h3, h4, h5, h6)
 ) {
   font-family: var(--folio-font-family) !important;
   font-size: var(--folio-font-size) !important;
@@ -480,12 +458,14 @@ html[data-folio-enabled="true"] .katex {
 }
 
 html[data-folio-enabled="true"] .katex,
-html[data-folio-enabled="true"] .katex * {
+html[data-folio-enabled="true"] .math-inline,
+html[data-folio-enabled="true"] .math-block {
   letter-spacing: normal !important;
 }
 
 html[data-folio-enabled="true"][data-folio-custom-colors="true"] .katex,
-html[data-folio-enabled="true"][data-folio-custom-colors="true"] .katex * {
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .math-inline,
+html[data-folio-enabled="true"][data-folio-custom-colors="true"] .math-block {
   color: var(--folio-text-primary) !important;
 }
 
@@ -581,7 +561,6 @@ html[data-folio-enabled="true"][data-folio-compact-pills="true"] input-area-v2 [
 
 /* Hide footer disclaimer while keeping its layout space so the composer keeps default bottom spacing */
 html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] hallucination-disclaimer,
-html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] hallucination-disclaimer *,
 html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] .capabilities-disclaimer {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -589,9 +568,9 @@ html[data-folio-enabled="true"][data-folio-hide-disclaimer="true"] .capabilities
 }
 
 /* Hide / quiet new-chat greeting suggestion cards while keeping composer visible */
-html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] [class*="zero-state"] [class*="card"],
-html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] [class*="suggestion-card"],
-html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] [class*="suggestion-chip"],
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] chat-app [class*="zero-state"] [class*="card"],
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] chat-app [class*="suggestion-card"],
+html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] chat-app [class*="suggestion-chip"],
 html[data-folio-enabled="true"][data-folio-hide-new-chat-cards="true"] prompt-flow-bar:not(.in-conversation) {
   display: none !important;
 }

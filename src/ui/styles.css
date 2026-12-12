@@ -866,6 +866,60 @@ body.mode-popup .ui-select {
   border-left-color: var(--status-error);
 }
 
+.ui-update-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px var(--gutter) 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in srgb, var(--accent-foil) 38%, var(--border-rule) 62%);
+  background: color-mix(in srgb, var(--accent-foil) 12%, var(--bg-raised) 88%);
+}
+
+.ui-update-banner[hidden] {
+  display: none;
+}
+
+body.mode-popup .ui-update-banner {
+  margin: 8px 14px 0;
+  padding: 8px 10px;
+  gap: 6px;
+}
+
+.ui-update-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-update-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-ink);
+  line-height: 1.3;
+}
+
+.ui-update-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.ui-update-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui-update-actions .ui-btn,
+.ui-update-actions .ui-btn-text {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
 @media (max-width: 360px) {
   .ui-tab {
     font-size: 12px;

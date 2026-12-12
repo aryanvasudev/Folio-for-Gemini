@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   applyRootThemeAndTypography,
   buildFilterCss,
@@ -89,5 +89,24 @@ describe('full-surface color derivation engine', () => {
     expect(root.hasAttribute('data-folio-theme')).toBe(false);
     expect(root.hasAttribute('data-folio-has-filter')).toBe(false);
     expect(root.style.getPropertyValue('--folio-bg-base')).toBe('');
+  });
+
+  it('skips redundant DOM attribute and CSS property writes when settings are unchanged', () => {
+    const root = document.createElement('html');
+    const fonts = { bodyStack: '"Folio Inter", sans-serif', codeStack: '"Folio JetBrains Mono", monospace' };
+
+    applyRootThemeAndTypography(root, DEFAULT_SETTINGS, fonts);
+
+    const setAttrSpy = vi.spyOn(root, 'setAttribute');
+    const removeAttrSpy = vi.spyOn(root, 'removeAttribute');
+    const setPropSpy = vi.spyOn(root.style, 'setProperty');
+    const removePropSpy = vi.spyOn(root.style, 'removeProperty');
+
+    applyRootThemeAndTypography(root, DEFAULT_SETTINGS, fonts);
+
+    expect(setAttrSpy).not.toHaveBeenCalled();
+    expect(removeAttrSpy).not.toHaveBeenCalled();
+    expect(setPropSpy).not.toHaveBeenCalled();
+    expect(removePropSpy).not.toHaveBeenCalled();
   });
 });

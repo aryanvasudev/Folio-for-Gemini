@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   applyAttachmentPillTags,
   applySidebarVisibility,
   applyUpgradeDeclutter,
+  startGeminiDomObserver,
 } from '../entrypoints/gemini.content/observer';
 import { applyRootThemeAndTypography } from '../src/styles/theme';
 import { DEFAULT_SETTINGS, type FolioSettings } from '../src/types/settings';
@@ -185,5 +186,128 @@ describe('Phase 3 decluttering and layout observer', () => {
     expect(root.getAttribute('data-folio-hide-new-chat-cards')).toBe('true');
     expect(root.getAttribute('data-folio-hover-actions')).toBe('true');
     expect(root.style.getPropertyValue('--folio-chat-max-width')).toBe('90%');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('deduplicates nested sidebar roots so sidebar items are scanned once', () => {
+    document.body.innerHTML = `
+      <mat-sidenav aria-label="Side navigation">
+        <side-navigation-v2>
+          <side-navigation-content>
+            <a href="/gems" aria-label="Gems">Gems</a>
+          </side-navigation-content>
+        </side-navigation-v2>
+      </mat-sidenav>
+    `;
+
+    const sidenav = document.querySelector('mat-sidenav')!;
+    const navV2 = document.querySelector('side-navigation-v2')!;
+    const navContent = document.querySelector('side-navigation-content')!;
+
+    const spyV2 = vi.spyOn(navV2, 'querySelectorAll');
+    const spyContent = vi.spyOn(navContent, 'querySelectorAll');
+    const spySidenav = vi.spyOn(sidenav, 'querySelectorAll');
+
+    applySidebarVisibility(
+      document,
+      createFixtureSettings({
+        declutter: {
+          ...DEFAULT_SETTINGS.declutter,
+          hiddenSidebarItems: { ...DEFAULT_SETTINGS.declutter.hiddenSidebarItems, gems: true },
+        },
+      }),
+    );
+
+    expect(document.querySelector('a[href="/gems"]')?.getAttribute('data-folio-hidden')).toBe('true');
+    expect(spySidenav).toHaveBeenCalled();
+    expect(spyV2).not.toHaveBeenCalled();
+    expect(spyContent).not.toHaveBeenCalled();
+  });
+
+  it('incrementally hides newly added upsells without rescanning the full document during streaming', async () => {
+    document.body.innerHTML = `
+      <chat-window>
+        <div class="conversation-container">
+          <model-response>
+            <div class="markdown"><p id="stream-p">Initial</p></div>
+          </model-response>
+        </div>
+      </chat-window>
+      <header id="top-bar"></header>
+    `;
+
+    let settings = createFixtureSettings();
+    const handle = startGeminiDomObserver(document, window, () => settings);
+
+    const docQsaSpy = vi.spyOn(document, 'querySelectorAll');
+
+    // 1. Streaming prose update inside .markdown should NOT trigger full-document querySelectorAll
+    const streamP = document.getElementById('stream-p')!;
+    const tokenSpan = document.createElement('span');
+    tokenSpan.textContent = ' streaming token';
+    streamP.appendChild(tokenSpan);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    expect(docQsaSpy).not.toHaveBeenCalled();
+
+    // 2. Dynamically inserted upsell link directly added to header MUST still be caught incrementally
+    const upsell = document.createElement('a');
+    upsell.href = 'https://one.google.com/upgrade';
+    upsell.textContent = 'Upgrade';
+    document.getElementById('top-bar')!.appendChild(upsell);
+    await vi.waitFor(() => {
+      expect(upsell.getAttribute('data-folio-hidden')).toBe('true');
+    }, { timeout: 1000 });
+
+    expect(docQsaSpy).not.toHaveBeenCalled();
+
+    // 3. Toggling hideUpgradePrompts off + reconcileNow() restores it cleanly
+    settings = createFixtureSettings({
+      declutter: { ...DEFAULT_SETTINGS.declutter, hideUpgradePrompts: false },
+    });
+    handle.reconcileNow();
+    expect(upsell.hasAttribute('data-folio-hidden')).toBe(false);
+
+    handle.destroy();
+  });
+
+  it('disconnects MutationObserver when disabled or idle and re-attaches when re-enabled', async () => {
+    document.body.innerHTML = `
+      <user-query id="uq"></user-query>
+      <header id="top-bar"></header>
+    `;
+
+    let settings = createFixtureSettings({ enabled: false });
+    const handle = startGeminiDomObserver(document, window, () => settings);
+
+    // While disabled, new upsell should not be hidden
+    const upsell = document.createElement('a');
+    upsell.href = 'https://one.google.com/upgrade';
+    upsell.textContent = 'Upgrade';
+    document.getElementById('top-bar')!.appendChild(upsell);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(upsell.hasAttribute('data-folio-hidden')).toBe(false);
+
+    // Re-enabling + reconcileNow() re-attaches observer and catches both existing & future nodes
+    settings = createFixtureSettings({
+      enabled: true,
+      layout: { ...DEFAULT_SETTINGS.layout, compactAttachmentPills: true },
+    });
+    handle.reconcileNow();
+    expect(upsell.getAttribute('data-folio-hidden')).toBe('true');
+
+    const pill = document.createElement('div');
+    pill.className = 'file-preview-chip';
+    pill.textContent = 'paper.pdf';
+    document.getElementById('uq')!.appendChild(pill);
+    await vi.waitFor(() => {
+      expect(pill.getAttribute('data-folio-attachment-pill')).toBe('true');
+    }, { timeout: 1000 });
+
+    handle.destroy();
   });
 });

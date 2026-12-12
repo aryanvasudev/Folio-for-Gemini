@@ -1,14 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { folioSettingsStorage, uploadedFontsStorage } from '../src/storage/settings';
+import { DEFAULT_UPDATE_STATE, updateStateStorage } from '../src/storage/updates';
 import { DEFAULT_SETTINGS } from '../src/types/settings';
 import { mountFolioUi } from '../src/ui/app';
 
 describe('shared Popup and Side Panel UI', () => {
   beforeEach(async () => {
+    vi.restoreAllMocks();
     document.body.innerHTML = '<div id="app"></div>';
     document.body.className = '';
     await folioSettingsStorage.setValue(structuredClone(DEFAULT_SETTINGS));
     await uploadedFontsStorage.setValue([]);
+    await updateStateStorage.setValue(structuredClone(DEFAULT_UPDATE_STATE));
   });
 
   it('mounts popup mode with master switch, quick sliders, and Side Panel trigger', async () => {
@@ -130,5 +134,42 @@ describe('shared Popup and Side Panel UI', () => {
     expect(stored.typography.fontSizePx).toBe(21);
     expect(stored.activePresetId).toBeNull();
     expect(presetSelect.value).toBe('');
+  });
+
+  it('renders and dismisses cached GitHub release banner without exposing a check-for-updates button', async () => {
+    vi.spyOn(fakeBrowser.runtime, 'getManifest').mockReturnValue({
+      manifest_version: 3,
+      name: 'Folio for Gemini',
+      version: '1.0.0',
+    } as ReturnType<typeof fakeBrowser.runtime.getManifest>);
+
+    await updateStateStorage.setValue({
+      lastCheckedAt: Date.now(),
+      latestVersion: '1.2.0',
+      releaseUrl: 'https://github.com/aryanvasudev/Folio-for-Gemini/releases/tag/v1.2.0',
+      releaseName: 'Folio 1.2.0',
+      dismissedVersion: null,
+    });
+
+    const container = document.getElementById('app')!;
+    const unmount = await mountFolioUi(container, { mode: 'sidepanel' });
+
+    const banner = container.querySelector('.ui-update-banner') as HTMLElement;
+    expect(banner).toBeTruthy();
+    expect(banner.hidden).toBe(false);
+    expect(banner.textContent).toContain('Folio v1.2.0 is available');
+    expect(container.textContent?.toLowerCase()).not.toContain('check for updates');
+
+    const dismissBtn = [...banner.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Dismiss'),
+    ) as HTMLButtonElement;
+    expect(dismissBtn).toBeTruthy();
+    dismissBtn.click();
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(banner.hidden).toBe(true);
+    expect((await updateStateStorage.getValue()).dismissedVersion).toBe('1.2.0');
+
+    unmount();
   });
 });

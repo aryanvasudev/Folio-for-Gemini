@@ -1,3 +1,4 @@
+import { browser } from 'wxt/browser';
 import {
   applyPresetById,
   folioSettingsStorage,
@@ -5,6 +6,14 @@ import {
   migrateAndSanitizeSettings,
   uploadedFontsStorage,
 } from '../storage/settings';
+import {
+  checkForUpdates,
+  dismissUpdate,
+  getVisibleUpdate,
+  sanitizeUpdateState,
+  updateStateStorage,
+  type UpdateState,
+} from '../storage/updates';
 import { syncUploadedFontFace, uploadedFontCssFamily } from '../styles/fonts';
 import { deriveFullSurfacePalette } from '../styles/theme';
 import { DEFAULT_SETTINGS, type FolioSettings, type UploadedFontRecord } from '../types/settings';
@@ -102,18 +111,38 @@ function createSpecimenController(): {
     ),
   );
 
+  let lastColorKey = '';
+  let lastTypoKey = '';
+
   const update = (settings: FolioSettings, uploadedFonts: UploadedFontRecord[]) => {
     const useCustom = settings.colors.useCustomColors;
     const fontFamily = resolveSpecimenFontFamily(settings, uploadedFonts);
     const previewSize = Math.min(22, Math.max(12, settings.typography.fontSizePx));
     const previewLineHeight = Math.min(2.1, Math.max(1.2, settings.typography.lineHeight));
 
-    root.classList.toggle('is-paused', !settings.enabled);
-    root.style.setProperty('--spec-font', fontFamily);
-    root.style.setProperty('--spec-size', `${previewSize}px`);
-    root.style.setProperty('--spec-weight', String(settings.typography.fontWeight));
-    root.style.setProperty('--spec-lh', String(previewLineHeight));
-    root.style.setProperty('--spec-ls', `${settings.typography.letterSpacingEm}em`);
+    const activeFontLabel =
+      settings.typography.fontSource === 'os' && settings.typography.customOsFont
+        ? settings.typography.customOsFont
+        : settings.typography.fontSource === 'google' && settings.typography.googleFontName
+          ? settings.typography.googleFontName
+          : settings.typography.fontName;
+
+    const nextTypoKey = `${settings.enabled}|${fontFamily}|${settings.typography.fontSizePx}|${settings.typography.fontWeight}|${previewLineHeight}|${settings.typography.letterSpacingEm}|${activeFontLabel}`;
+    if (nextTypoKey !== lastTypoKey) {
+      lastTypoKey = nextTypoKey;
+      root.classList.toggle('is-paused', !settings.enabled);
+      root.style.setProperty('--spec-font', fontFamily);
+      root.style.setProperty('--spec-size', `${previewSize}px`);
+      root.style.setProperty('--spec-weight', String(settings.typography.fontWeight));
+      root.style.setProperty('--spec-lh', String(previewLineHeight));
+      root.style.setProperty('--spec-ls', `${settings.typography.letterSpacingEm}em`);
+      fontEl.textContent = activeFontLabel;
+      sizeEl.textContent = `${settings.typography.fontSizePx} px`;
+    }
+
+    const nextColorKey = `${settings.enabled}|${useCustom}|${settings.colors.backgroundColor}|${settings.colors.textColor}`;
+    if (nextColorKey === lastColorKey) return;
+    lastColorKey = nextColorKey;
 
     if (useCustom) {
       const palette = deriveFullSurfacePalette(
@@ -150,16 +179,77 @@ function createSpecimenController(): {
       });
       badgeEl.textContent = settings.enabled ? 'Native' : 'Paused';
     }
+  };
 
-    const activeFontLabel =
-      settings.typography.fontSource === 'os' && settings.typography.customOsFont
-        ? settings.typography.customOsFont
-        : settings.typography.fontSource === 'google' && settings.typography.googleFontName
-          ? settings.typography.googleFontName
-          : settings.typography.fontName;
+  return { root, update };
+}
 
-    fontEl.textContent = activeFontLabel;
-    sizeEl.textContent = `${settings.typography.fontSizePx} px`;
+function openExternalUrl(url: string): void {
+  try {
+    if (browser.tabs?.create) {
+      void browser.tabs.create({ url });
+      return;
+    }
+  } catch {
+    // Fallback to window.open in test or restricted environments
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function createUpdateBannerController(): {
+  root: HTMLElement;
+  update: (state: UpdateState) => void;
+} {
+  const titleEl = el('strong', { class: 'ui-update-title' });
+  const hintEl = el('p', { class: 'ui-update-hint' });
+  let currentUrl = '';
+  let currentVersion = '';
+
+  const downloadBtn = createButton({
+    label: 'Download',
+    variant: 'primary',
+    icon: 'download',
+    onClick: () => {
+      if (currentUrl) openExternalUrl(currentUrl);
+    },
+  });
+
+  const dismissBtn = createButton({
+    label: 'Dismiss',
+    variant: 'text',
+    onClick: () => {
+      if (currentVersion) {
+        void dismissUpdate(currentVersion);
+      }
+    },
+  });
+
+  const root = el(
+    'aside',
+    { class: 'ui-update-banner', role: 'region', 'aria-label': 'Update available', hidden: true },
+    el('div', { class: 'ui-update-copy' }, titleEl, hintEl),
+    el('div', { class: 'ui-update-actions' }, downloadBtn, dismissBtn),
+  );
+
+  const isFirefox = Boolean(
+    (import.meta as unknown as { env?: { FIREFOX?: boolean } }).env?.FIREFOX,
+  );
+
+  const update = (state: UpdateState) => {
+    const visible = getVisibleUpdate(state);
+    if (!visible) {
+      currentUrl = '';
+      currentVersion = '';
+      root.hidden = true;
+      return;
+    }
+    currentUrl = visible.releaseUrl;
+    currentVersion = visible.version;
+    titleEl.textContent = `Folio v${visible.version} is available`;
+    hintEl.textContent = isFirefox
+      ? 'Download the latest release from GitHub. Your settings stay intact when updating.'
+      : 'Extract over your existing Folio folder and click Reload — your settings stay intact.';
+    root.hidden = false;
   };
 
   return { root, update };
@@ -172,8 +262,14 @@ export async function mountFolioUi(
   document.documentElement.classList.add(`mode-${options.mode}`);
   document.body.classList.add(`mode-${options.mode}`);
 
-  let settings = migrateAndSanitizeSettings(await folioSettingsStorage.getValue());
-  let uploadedFonts = await uploadedFontsStorage.getValue();
+  const [rawSettings, rawFonts, rawUpdateState] = await Promise.all([
+    folioSettingsStorage.getValue(),
+    uploadedFontsStorage.getValue(),
+    updateStateStorage.getValue(),
+  ]);
+  let settings = migrateAndSanitizeSettings(rawSettings);
+  let uploadedFonts = Array.isArray(rawFonts) ? rawFonts : [];
+  let updateState = sanitizeUpdateState(rawUpdateState);
   let activeTab: TabId = 'presets';
   let editingPresetId: string | null = null;
   let resetConfirmArmed = false;
@@ -184,13 +280,18 @@ export async function mountFolioUi(
   let pendingFrameCallback: (() => void) | null = null;
   let pendingWriteCount = 0;
   let popupPresetSelect: HTMLSelectElement | null = null;
+  let lastSyncedFontKey: string | null = null;
 
   const syncSpecimen = () => {
     const match =
       settings.typography.fontSource === 'uploaded' && settings.typography.uploadedFontId
         ? uploadedFonts.find((f) => f.id === settings.typography.uploadedFontId) ?? null
         : null;
-    syncUploadedFontFace(document, match);
+    const fontKey = match ? `${match.id}:${match.createdAt}` : '';
+    if (fontKey !== lastSyncedFontKey) {
+      lastSyncedFontKey = fontKey;
+      syncUploadedFontFace(document, match);
+    }
     specimen.update(settings, uploadedFonts);
     if (popupPresetSelect) {
       popupPresetSelect.value = settings.activePresetId ?? '';
@@ -290,7 +391,7 @@ export async function mountFolioUi(
       return uploadedFonts;
     },
     previewUpdate: (mutator, onFrame) => {
-      settings = migrateAndSanitizeSettings(mutator(settings));
+      settings = mutator(settings);
       if (popupPresetSelect) {
         popupPresetSelect.value = settings.activePresetId ?? '';
       }
@@ -353,8 +454,9 @@ export async function mountFolioUi(
     specimen.root,
   );
 
+  const updateBanner = createUpdateBannerController();
   const main = el('main', { class: 'ui-main' });
-  const shell = el('div', { class: 'ui-shell' }, createIconSprite(), header, main);
+  const shell = el('div', { class: 'ui-shell' }, createIconSprite(), header, updateBanner.root, main);
 
   if (options.mode === 'popup') {
     const popupPanel = el('div', { class: 'ui-panel' });
@@ -607,8 +709,15 @@ export async function mountFolioUi(
 
   shell.append(toastSlot);
   syncSpecimen();
+  updateBanner.update(updateState);
   renderActiveView();
   container.replaceChildren(shell);
+
+  const isTestEnv =
+    (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE === 'test';
+  if (!isTestEnv) {
+    void checkForUpdates();
+  }
 
   const onVisibilityChange = () => {
     if (document.visibilityState === 'hidden') {
@@ -632,6 +741,11 @@ export async function mountFolioUi(
     renderActiveView();
   });
 
+  const unwatchUpdates = updateStateStorage.watch((nextState) => {
+    updateState = sanitizeUpdateState(nextState);
+    updateBanner.update(updateState);
+  });
+
   return () => {
     flushPendingWrite();
     window.removeEventListener('pagehide', flushPendingWrite);
@@ -642,5 +756,6 @@ export async function mountFolioUi(
     }
     unwatchSettings();
     unwatchFonts();
+    unwatchUpdates();
   };
 }
